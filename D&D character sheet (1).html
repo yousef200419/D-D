@@ -974,7 +974,27 @@ const MAXIMG = 40, MAXSIDE = 1600;
 const okAid = a => typeof a === 'string' && a.length > 0 && a.length <= 300 && !/[\s"'<>\\?#]/.test(a);
 const cleanImgs = v => arr(v).filter(x => x && okAid(x.aid)).slice(0, MAXIMG).map(x => ({ aid: x.aid, name: str(x.name, 80) }));
 const localImgs = new Map();
-const blobUrl = aid => (S.mode === 'local' ? (localImgs.get(aid) || '') : (S.mode === 'supabase' ? '' : '/_blob/' + aid));
+const remoteAssetUrls = new Map(), remoteAssetPending = new Set();
+const blobUrl = aid => {
+  if (S.mode === 'local') return localImgs.get(aid) || '';
+  if (S.mode === 'supabase') {
+    const cached = remoteAssetUrls.get(aid);
+    if (cached && cached.expires > Date.now()) return cached.url;
+    if (assets && assets.url && !remoteAssetPending.has(aid)) {
+      remoteAssetPending.add(aid);
+      assets.url(aid).then(url => {
+        if (url) remoteAssetUrls.set(aid, { url, expires: Date.now() + 240000 });
+        remoteAssetPending.delete(aid);
+        if (C.avatar === aid) paintAvatar();
+        if (typeof notes !== 'undefined') notes.refresh();
+        if (typeof story !== 'undefined') story.refresh();
+        if (lb && lb.desk) lbShow();
+      }).catch(() => remoteAssetPending.delete(aid));
+    }
+    return '';
+  }
+  return '/_blob/' + aid;
+};
 const idb = {
   db: null,
   open() {
@@ -1023,6 +1043,34 @@ async function initLocalPhotos() {
 }
 let onRoChange = null;
 let assets = null, assetsKnown = false, downloads = null, canLink = false;
+const supabaseAssets = {
+  async upload(blob, docPath) {
+    if (!store.sb || !store.user || store.viewOwner !== store.user.id) throw new Error('Sign in to upload photos.');
+    const id = store.user.id + '/' + uid();
+    const { error: uploadError } = await store.sb.storage.from('grimoire-media').upload(id, blob, { contentType: blob.type || 'application/octet-stream', upsert: false });
+    if (uploadError) throw uploadError;
+    const { error: refError } = await store.sb.from('grimoire_media_refs').insert({ owner_id: store.user.id, object_path: id, doc_path: docPath || 'sheet/character' });
+    if (refError) { await store.sb.storage.from('grimoire-media').remove([id]); throw refError; }
+    return { id, sizeBytes: blob.size, contentType: blob.type };
+  },
+  async delete(id) {
+    if (!store.sb || !store.user || typeof id !== 'string' || !id.startsWith(store.user.id + '/')) return { deleted: false };
+    const { error } = await store.sb.storage.from('grimoire-media').remove([id]);
+    if (error) throw error;
+    const { error: refError } = await store.sb.from('grimoire_media_refs').delete().eq('owner_id', store.user.id).eq('object_path', id);
+    if (refError) throw refError;
+    remoteAssetUrls.delete(id);
+    return { deleted: true };
+  },
+  async url(id) {
+    const cached = remoteAssetUrls.get(id);
+    if (cached && cached.expires > Date.now()) return cached.url;
+    const { data, error } = await store.sb.storage.from('grimoire-media').createSignedUrl(id, 300);
+    if (error) throw error;
+    remoteAssetUrls.set(id, { url: data.signedUrl, expires: Date.now() + 240000 });
+    return data.signedUrl;
+  }
+};
 const appEl = $('#app');
 const toastEl = $('#toast');
 let toastT = 0;
@@ -1513,7 +1561,7 @@ el.avFile.addEventListener('change', async () => {
   try {
     const blob = await cropPicture(f);
     if (blob) {
-      const r = await assets.upload(blob);
+      const r = await assets.upload(blob, 'sheet/character');
       made = String(r.id);
       if (!okAid(made)) throw new Error("Couldn't save that picture.");
       const old = C.avatar; C.avatar = made; paint(); save();
@@ -2326,7 +2374,7 @@ function Desk(o) {
       tile.textContent = picked.length > 1 ? 'Adding ' + (k + 1) + ' of ' + picked.length + '…' : 'Adding…';
       try {
         const blob = await prepImage(picked[k]);
-        const r = await assets.upload(blob);
+        const r = await assets.upload(blob, o.col + '/' + id);
         const d = docs.get(id);
         if (!d) { Promise.resolve().then(() => assets.delete(r.id)).catch(() => {}); break; }
         d.images.push({ aid: String(r.id), name: str((picked[k].name || '').replace(/\.[^.]+$/, ''), 80) });
@@ -2464,7 +2512,8 @@ function canvasDataURL(url) {
   });
 }
 async function toDataURL(aid) {
-  const url = blobUrl(aid);
+  let url = blobUrl(aid);
+  if (!url && S.mode === 'supabase' && assets && assets.url) url = await assets.url(aid);
   if (!url) throw new Error('missing');
   try { return await fetchDataURL(url); } catch (e) { return canvasDataURL(url); }
 }
@@ -2689,15 +2738,18 @@ async function applyCopy(p) {
   const cp = d => ({ ...d, images: assets ? d.images.map(x => ({ aid: x.aid, name: x.name })) : [] });
   const notesNew = p.notes.map(cp), chapsNew = p.chapters.map(cp), ch = clone(p.character);
   const av = assets && ch.avatar ? { aid: ch.avatar } : null;
-  const targets = [...notesNew, ...chapsNew].flatMap(d => d.images);
-  if (av) targets.push(av);
+  const targets = [
+    ...notesNew.flatMap(d => d.images.map(item => ({ item, path: 'notes/' + d.id }))),
+    ...chapsNew.flatMap(d => d.images.map(item => ({ item, path: 'chapters/' + d.id })))
+  ];
+  if (av) targets.push({ item: av, path: 'sheet/character' });
   const made = [];
   let k = 0;
   try {
-    for (const x of targets) {
+    for (const target of targets) {
       restore.msg.textContent = 'Adding photos, ' + (++k) + ' of ' + targets.length + '…';
-      const r = await assets.upload(dataUrlToBlob(p.srcs.get(x.aid)));
-      made.push(String(r.id)); x.aid = String(r.id);
+      const r = await assets.upload(dataUrlToBlob(p.srcs.get(target.item.aid)), target.path);
+      made.push(String(r.id)); target.item.aid = String(r.id);
     }
   } catch (e) {
     made.forEach(id => { Promise.resolve().then(() => assets.delete(id)).catch(() => {}); });
@@ -2739,7 +2791,7 @@ arm(restore.go, async () => {
 async function initCaps() {
   const cl = window.claude;
   if (S.mode === 'supabase') {
-    assets = null; assetsKnown = true;
+    assets = supabaseAssets; assetsKnown = true;
     notes.refresh(); story.refresh(); paintAvatar(); refreshShare();
     return;
   }
@@ -2790,7 +2842,7 @@ async function activateAccount(user) {
   if (!data) { showOnlineAuth(true); openOverlay(online.dlg, $('#online-username')); return; }
   $('#online-handle').textContent = '@' + data.username;
   $('#online-name').textContent = data.display_name;
-  if (!online.started) { await migrateLocalSheet(); online.started = true; await startData(); }
+  if (!online.started) { assets = supabaseAssets; assetsKnown = true; await migrateLocalSheet(); online.started = true; await startData(); }
   if (!online.dlg.hidden) { online.auth.hidden = true; online.hub.hidden = false; loadSocial(); }
   refreshStatus();
 }
@@ -2809,6 +2861,23 @@ async function migrateLocalSheet() {
     }
   } catch (e) { onlineMessage('Could not read your saved sheet from this browser.', true); return; }
   if (!rows.length) return;
+  let oldPhotos = [];
+  try { oldPhotos = await idb.all(); } catch (e) {}
+  const oldPhotoMap = new Map(oldPhotos.map(x => [x.id, x]));
+  for (const row of rows) {
+    const move = async aid => {
+      if (!aid || !aid.startsWith('local-')) return aid;
+      const rec = oldPhotoMap.get(aid);
+      if (!rec || !rec.blob) return '';
+      try { return String((await supabaseAssets.upload(rec.blob, row.path)).id); } catch (e) { return ''; }
+    };
+    if (row.path === 'sheet/character' && row.payload.avatar) row.payload.avatar = await move(row.payload.avatar);
+    if ((row.path.startsWith('notes/') || row.path.startsWith('chapters/')) && Array.isArray(row.payload.images)) {
+      const moved = [];
+      for (const item of row.payload.images) { const aid = await move(item.aid); if (aid) moved.push({ ...item, aid }); }
+      row.payload.images = moved;
+    }
+  }
   const { error: saveError } = await store.sb.from('grimoire_documents').upsert(rows, { onConflict: 'owner_id,path' });
   if (saveError) onlineMessage('Signed in, but the old sheet could not be copied: ' + saveError.message, true);
   else onlineMessage('Your saved sheet was copied to your account.');
@@ -2832,7 +2901,8 @@ $('#online-signup').addEventListener('click', async () => {
   let user = store.user;
   if (!user) {
     if (!email || password.length < 8) { btn.disabled = false; onlineMessage('Enter an email and a password with at least 8 characters.', true); return; }
-    const { data, error } = await store.sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+    const appPath = location.pathname.replace(/\/{2,}/g, '/');
+    const { data, error } = await store.sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + appPath } });
     if (error) { btn.disabled = false; onlineMessage(error.message, true); return; }
     user = data.user;
     if (!data.session) { btn.disabled = false; onlineMessage('Check your email to confirm your account, then return here and sign in.'); return; }
