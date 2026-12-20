@@ -25,97 +25,23 @@ html[data-mix] body::before{background-image:radial-gradient(ellipse at 14% 24%,
 button,input,textarea,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-#intro-book-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#27303a 0,#11171d 54%,#070a0d 100%);opacity:1}
-#intro-book-screen.is-leaving{opacity:0;transition:opacity .52s ease;pointer-events:none}
-.intro-skip{position:absolute;top:18px;right:20px;z-index:2;height:34px;padding:0 13px;border:1px solid rgba(210,169,79,.38);border-radius:4px;background:rgba(13,17,21,.6);color:#e9dfc7;cursor:pointer;font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase}
-.intro-stage{width:min(76vw,480px);aspect-ratio:1.48;perspective:1200px;filter:drop-shadow(0 32px 38px rgba(0,0,0,.55))}
-.intro-book{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:bookRiseAndDive 2.85s cubic-bezier(.2,.72,.18,1) both}
-.intro-pages{position:absolute;inset:5% 1%;display:grid;grid-template-columns:1fr 1fr;padding:4% 3%;border:1px solid #9a7940;border-radius:4px;background:#d8caa6;box-shadow:inset 0 0 20px rgba(52,34,17,.22)}
-.intro-page{position:relative;overflow:hidden;background:repeating-linear-gradient(to bottom,transparent 0 13px,rgba(73,60,40,.15) 14px,transparent 15px)}
-.intro-page:first-child{border-right:1px solid rgba(67,49,25,.35);box-shadow:inset -9px 0 14px -12px #241b10}
-.intro-page:last-child{box-shadow:inset 9px 0 14px -12px #241b10}
-.intro-page::after{content:"✦";position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);color:#8c6b36;font:400 clamp(42px,9vw,76px)/1 var(--display);text-shadow:0 1px #f7edcf}
-.intro-cover{position:absolute;inset:0;z-index:1;transform-origin:left center;transform-style:preserve-3d;animation:bookOpen 1.04s .62s cubic-bezier(.2,.75,.18,1) forwards}
-.intro-cover-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:2px solid #bd9650;border-radius:5px;background:radial-gradient(ellipse at 50% 38%,#49371f,#211a13 72%);backface-visibility:hidden;box-shadow:inset 0 0 0 7px #241b12,inset 0 0 0 9px #9a7437,inset 0 0 28px rgba(0,0,0,.5)}
-.intro-cover-face::before,.intro-cover-face::after{content:"";position:absolute;inset:15px;border:1px solid rgba(208,170,96,.58);border-radius:3px;pointer-events:none}
-.intro-cover-face::after{inset:22px;border-color:rgba(208,170,96,.22)}
-.intro-cover-back{transform:rotateY(180deg);background:linear-gradient(135deg,#33281b,#16120e)}
-.intro-gem{width:22px;height:22px;border:2px solid #e2bd70;transform:rotate(45deg);box-shadow:0 0 20px rgba(226,189,112,.48)}
-.intro-title{color:#f0d99e;font:600 clamp(26px,6vw,43px)/1 var(--display);letter-spacing:.1em;text-shadow:0 2px 12px rgba(0,0,0,.75)}
-.intro-subtitle{color:#c4ad7a;font:700 10px/1 var(--body);letter-spacing:.28em;text-transform:uppercase}
-.intro-spine{position:absolute;z-index:2;left:-2.4%;top:0;bottom:0;width:5%;border:1px solid #a7813f;border-radius:4px;background:linear-gradient(90deg,#1a140e,#594225 45%,#261b10);box-shadow:inset 0 0 8px rgba(0,0,0,.8);transform:translateZ(2px)}
-@keyframes bookOpen{to{transform:rotateY(-155deg)}}
-@keyframes bookRiseAndDive{0%{opacity:0;transform:translateY(34px) scale(.58) rotateX(12deg)}12%{opacity:1;transform:translateY(0) scale(.88) rotateX(4deg)}49%{opacity:1;transform:translateY(0) scale(1) rotateX(0)}65%{opacity:1;transform:translateY(-3px) scale(1.03) rotateX(-2deg)}100%{opacity:0;transform:translateZ(320px) scale(12) rotateX(-5deg)}}
-@media(max-width:540px){.intro-stage{width:min(82vw,400px)}.intro-skip{top:12px;right:12px}}
-@media(prefers-reduced-motion:reduce){#intro-book-screen{display:none!important}}
-#intro-book-screen{background:radial-gradient(ellipse at 50% 48%,#202a34 0,#11171d 43%,#080b0f 78%);isolation:isolate}
-#intro-book-screen::before{content:"";position:absolute;width:min(96vw,900px);aspect-ratio:1;border:1px solid rgba(221,186,114,.12);border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(221,186,114,.12) 0deg 1deg,transparent 1deg 17deg);mask:radial-gradient(transparent 0 52%,#000 52.5% 53%,transparent 53.5% 66%,#000 66.5% 67%,transparent 67.5%);animation:sealDrift 36s linear infinite}
-#intro-book-screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 10%,rgba(4,6,8,.18) 55%,rgba(0,0,0,.7) 100%)}
-.intro-stage{position:relative;z-index:1;width:min(76vw,510px);perspective:1400px;filter:drop-shadow(0 36px 44px rgba(0,0,0,.7))}
-.intro-stage::before{content:"";position:absolute;left:50%;top:50%;width:74%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) rotateX(70deg);border:1px solid rgba(221,186,114,.34);box-shadow:0 0 40px rgba(221,186,114,.15),inset 0 0 34px rgba(221,186,114,.12);animation:sealPulse 2.4s ease-in-out infinite alternate}
-.intro-stage::after{content:"";position:absolute;z-index:0;left:50%;top:50%;width:40%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:rgba(235,194,111,.18);filter:blur(45px);animation:bookGlow 3.1s ease-in-out both}
-.intro-book{animation:bookRiseAndDive 3.15s cubic-bezier(.16,.72,.16,1) both}
-.intro-pages{background:linear-gradient(90deg,#b4a47e 0,#eee1bd 4%,#ded0aa 49.7%,#a99a74 50%,#ede0ba 53%,#d7c69c 100%);box-shadow:inset 0 0 25px rgba(52,34,17,.26),0 0 35px rgba(236,201,130,.2)}
-.intro-page{padding:8% 8% 4%;background:repeating-linear-gradient(to bottom,transparent 0 12px,rgba(73,60,40,.18) 13px,transparent 14px)}
-.intro-page b{position:relative;z-index:1;display:block;margin-bottom:10px;color:#755b31;font:600 clamp(14px,2.6vw,22px)/1 var(--display);letter-spacing:.05em;text-align:center}
-.intro-page p{position:relative;z-index:1;width:84%;margin:0 auto;color:rgba(77,61,37,.72);font:italic 400 clamp(8px,1.4vw,12px)/1.7 var(--prose);text-align:center}
-.intro-page::after{top:58%;font-size:clamp(36px,7vw,66px);opacity:.7}
-.intro-cover{animation:bookOpen 1.2s .72s cubic-bezier(.18,.78,.16,1) forwards}
-.intro-cover-face{gap:11px;border-color:#bd9650;background:radial-gradient(ellipse at 50% 38%,#59432a,#211a13 72%);box-shadow:inset 0 0 0 6px #241b12,inset 0 0 0 8px #9a7437,inset 0 0 0 12px #261c12,inset 0 0 42px rgba(0,0,0,.65)}
-.intro-cover-face::before{inset:16px;border-color:rgba(224,190,118,.7)}.intro-cover-face::after{inset:24px;border-color:rgba(224,190,118,.3)}
-.intro-cover-back{background:radial-gradient(ellipse at 50% 40%,#42321f,#17120e 75%)}
-.intro-crest{width:clamp(60px,13vw,94px);height:clamp(60px,13vw,94px);color:#e2bd70;filter:drop-shadow(0 0 12px rgba(226,189,112,.44))}.intro-crest svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
-.intro-title{font-size:clamp(25px,5.8vw,44px);letter-spacing:.13em}.intro-subtitle{font-size:9px;letter-spacing:.32em}.intro-rule{width:28%;height:1px;background:linear-gradient(90deg,transparent,#d6b56e,transparent)}
-.intro-spine{left:-2.2%;width:4.5%;background:linear-gradient(90deg,#17110c,#594225 45%,#261b10);transform:translateZ(3px)}
-.intro-spark{position:absolute;z-index:4;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#ffe9ad;box-shadow:0 0 14px 4px rgba(255,220,145,.5);opacity:0;animation:sparkRise 1.4s ease-out both}
-.intro-spark:nth-of-type(1){--sx:-190px;--sy:-135px;animation-delay:.22s}.intro-spark:nth-of-type(2){--sx:166px;--sy:-95px;animation-delay:.48s}.intro-spark:nth-of-type(3){--sx:-130px;--sy:104px;animation-delay:.68s}.intro-spark:nth-of-type(4){--sx:203px;--sy:113px;animation-delay:.36s}
-@keyframes bookOpen{0%{transform:rotateY(0)}72%{transform:rotateY(-166deg)}86%{transform:rotateY(-146deg)}100%{transform:rotateY(-154deg)}}
-@keyframes bookRiseAndDive{0%{opacity:0;transform:translateY(55px) scale(.42) rotateX(18deg)}12%{opacity:1;transform:translateY(0) scale(.74) rotateX(8deg)}42%{opacity:1;transform:translateY(0) scale(.91) rotateX(2deg)}58%{opacity:1;transform:translateY(-5px) scale(1) rotateX(0)}73%{opacity:1;transform:translateY(-3px) scale(1.05) rotateX(-2deg)}100%{opacity:0;transform:translateZ(250px) scale(9) rotateX(-5deg)}}
-@keyframes sealDrift{to{transform:rotate(360deg)}}@keyframes sealPulse{to{opacity:.38;scale:1.1}}@keyframes bookGlow{0%,100%{opacity:.15;scale:.65}50%{opacity:.9;scale:1.15}}
-@keyframes sparkRise{0%{opacity:0;transform:translate(0,0) scale(.2)}18%{opacity:.9}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(0)}}
-@media(max-width:540px){.intro-stage{width:min(84vw,430px)}.intro-page p{display:none}}
-.intro-book{z-index:1;animation-duration:5.8s}
-.intro-cover{z-index:3;animation-duration:1.35s;animation-delay:.78s}
-.intro-cover-face:not(.intro-cover-back){gap:10px}
-.intro-gem{display:none}
-.intro-crest{width:clamp(72px,15vw,112px);height:clamp(72px,15vw,112px);color:#e4c47b;filter:drop-shadow(0 0 14px rgba(226,189,112,.55))}
-.intro-turning-pages{position:absolute;inset:3% 1%;z-index:2;transform-style:preserve-3d;pointer-events:none}
-.intro-leaf{position:absolute;top:4%;bottom:4%;left:50%;width:49%;transform-origin:left center;transform-style:preserve-3d;border:1px solid rgba(104,80,42,.38);border-left-color:rgba(73,54,29,.7);background:linear-gradient(90deg,#a99b79 0,#eee1bd 7%,#e5d6af 100%);box-shadow:1px 2px 6px rgba(35,25,12,.3);backface-visibility:hidden;animation-name:rapidLeaf;animation-duration:.18s;animation-timing-function:cubic-bezier(.68,0,.32,1);animation-delay:calc(2.1s + var(--page)*.045s);animation-iteration-count:7;animation-direction:alternate;animation-fill-mode:both}
-.intro-leaf::before{content:"";position:absolute;inset:12% 14%;background:repeating-linear-gradient(to bottom,transparent 0 11px,rgba(73,60,40,.16) 12px,transparent 13px);opacity:.75}
-.intro-leaf::after{content:"✧     ᚱ ᚨ ᚾ     ✧";position:absolute;top:42%;left:8%;right:8%;color:rgba(102,77,41,.6);font:600 clamp(8px,1.3vw,12px)/1 var(--prose);letter-spacing:.12em;text-align:center}
-.spell-inscription{position:absolute;z-index:5;left:13%;right:13%;top:17%;bottom:16%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(5px,1.4vw,12px);overflow:hidden;color:#795d31;text-align:center;opacity:0;filter:drop-shadow(0 0 10px rgba(230,191,112,.55));animation:spellWrite .82s 4.15s steps(10,end) forwards}
-.spell-inscription strong{font:600 clamp(12px,2.6vw,21px)/1.15 var(--display);letter-spacing:.2em;color:#694c24}
-.spell-inscription span{display:block;max-width:100%;font:600 clamp(10px,2vw,16px)/1.5 Georgia,serif;letter-spacing:.18em;white-space:nowrap}
-.spell-inscription i{width:42%;height:1px;background:linear-gradient(90deg,transparent,#94713c,transparent)}
-.intro-cover-face:not(.intro-cover-back)::before{inset:15px;border-color:rgba(235,204,137,.78)}
-.intro-cover-face:not(.intro-cover-back)::after{inset:23px;border-color:rgba(235,204,137,.34)}
-@keyframes rapidLeaf{from{transform:rotateY(0);filter:brightness(1)}to{transform:rotateY(-177deg);filter:brightness(.74)}}
-@keyframes spellWrite{0%{opacity:0;clip-path:inset(0 100% 0 0)}12%{opacity:.28}48%{opacity:.65;clip-path:inset(0 38% 0 0)}100%{opacity:1;clip-path:inset(0)}}
-@keyframes bookRiseAndDive{0%{opacity:0;transform:translateY(65px) scale(.38) rotateX(19deg)}10%{opacity:1;transform:translateY(0) scale(.68) rotateX(9deg)}26%{opacity:1;transform:translateY(0) scale(.86) rotateX(3deg)}40%,70%{opacity:1;transform:translateY(-2px) scale(.91) rotateX(0)}84%{opacity:1;transform:translateY(-2px) scale(.94) rotateX(0)}89%{opacity:1;transform:translateY(-3px) scale(1) rotateX(-1deg)}100%{opacity:0;transform:translateZ(230px) scale(9) rotateX(-4deg)}}
-@media(max-width:540px){.intro-leaf::after{font-size:8px}.spell-inscription{left:8%;right:8%}.spell-inscription span{font-size:9px;letter-spacing:.08em}}
-/* Make the opening feel like a tall enchanted tome, then reveal a wide magical spread. */
-#intro-book-screen{background:radial-gradient(ellipse at 50% 48%,#28362b 0,#101711 43%,#050806 78%);isolation:isolate}
-.intro-stage{position:relative;z-index:1;width:min(39vw,320px);aspect-ratio:.78;perspective:1500px;filter:drop-shadow(0 36px 44px rgba(0,0,0,.7))}
-.intro-book{z-index:1;animation-duration:5.8s}
-.intro-cover{z-index:3;animation-duration:1.35s;animation-delay:.78s}
-.intro-pages{inset:4% auto 4% -100%;width:200%;background:linear-gradient(90deg,#b4a47e 0,#eee1bd 3%,#ded0aa 49.7%,#a99a74 50%,#ede0ba 53%,#d7c69c 100%);box-shadow:inset 0 0 25px rgba(52,34,17,.26),0 0 35px rgba(236,201,130,.2)}
-.intro-cover-face{gap:11px;background:radial-gradient(ellipse at 50% 38%,#526545,#283b29 55%,#172519 100%);box-shadow:inset 0 0 0 6px #172319,inset 0 0 0 8px #9a7437,inset 0 0 0 12px #1c2b1e,inset 0 0 42px rgba(0,0,0,.65)}
-.intro-cover-face::before{inset:15px;border-color:rgba(235,204,137,.78)}.intro-cover-face::after{inset:23px;border-color:rgba(235,204,137,.34)}
-.intro-turning-pages{inset:3% auto 3% -100%;width:200%}
-.intro-leaf{animation-duration:.18s;animation-delay:calc(2.1s + var(--page)*.045s);animation-iteration-count:7}
-.spell-inscription{left:-88%;right:-88%;top:12%;bottom:12%}
-.spell-inscription{gap:clamp(2px,.7vw,7px)}.spell-inscription span{font-size:clamp(8px,1.2vw,12px);line-height:1.25;letter-spacing:.13em}
-.intro-crest{width:clamp(72px,15vw,112px);height:clamp(72px,15vw,112px)}
-.intro-ornament{position:absolute;inset:2.5%;z-index:0;width:95%;height:95%;color:rgba(219,190,126,.55);pointer-events:none}.intro-ornament path{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
-@keyframes bookRiseAndDive{0%{opacity:0;transform:translateY(65px) scale(.38) rotateX(19deg)}10%{opacity:1;transform:translateY(0) scale(.68) rotateX(9deg)}26%{opacity:1;transform:translateY(0) scale(.86) rotateX(3deg)}40%,70%{opacity:1;transform:translateY(-2px) scale(.91) rotateX(0)}84%{opacity:1;transform:translateY(-2px) scale(.94) rotateX(0)}89%{opacity:1;transform:translateY(-3px) scale(1) rotateX(-1deg)}100%{opacity:0;transform:translateZ(230px) scale(9) rotateX(-4deg)}}
-@media(max-width:540px){.intro-stage{width:min(49vw,245px)}.spell-inscription{left:-85%;right:-85%}}
+</style>
+
+<style>
+html[dir="rtl"]{direction:rtl}
+html[dir="rtl"] body{text-align:right}
+html[dir="rtl"] .top{direction:rtl}
+html[dir="rtl"] .tabs{margin-right:0;margin-left:auto}
+html[dir="rtl"] .tabs button{letter-spacing:0;text-transform:none}
+html[dir="rtl"] .eyebrow,html[dir="rtl"] h3{letter-spacing:0}
+html[dir="rtl"] input,html[dir="rtl"] textarea,html[dir="rtl"] select{direction:rtl;text-align:right}
+html[dir="rtl"] .mono,html[dir="rtl"] .gem,html[dir="rtl"] svg{direction:ltr}
+html[dir="rtl"] .online-inline,html[dir="rtl"] .theme-act{direction:rtl}
+#language-btn{min-width:64px;font-family:'Amiri',serif;font-size:16px}
+@media(max-width:640px){#language-btn{padding:0 7px}}
 </style>
 </head>
 <body>
-<div id="intro-book-screen" aria-label="Opening the character sheet">
-  <button class="intro-skip" id="intro-skip" type="button">Skip</button>
-  <div class="intro-stage" aria-hidden="true"><div class="intro-book"><div class="intro-pages"><div class="intro-page"><b>Field notes</b><p>Steel remembers.<br>Names become legend.<br>Fate waits beyond the page.</p></div><div class="intro-page"><b>The first chapter</b><p>Every hero begins<br>with a single mark<br>upon an empty page.</p></div></div><div class="intro-cover"><div class="intro-cover-face"><div class="intro-crest"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="35"/><circle cx="50" cy="50" r="29"/><path d="M50 9 58 39 89 50 58 61 50 91 42 61 11 50 42 39Z"/><path d="M50 25 54 44 73 50 54 56 50 75 46 56 27 50 46 44Z"/><circle cx="50" cy="50" r="4"/><path d="M18 18 26 26M82 18 74 26M18 82 26 74M82 82 74 74"/></svg></div><strong class="intro-title">Grimoire</strong><i class="intro-rule"></i><span class="intro-subtitle">Character chronicle</span></div><div class="intro-cover-face intro-cover-back"></div></div><i class="intro-spine"></i></div><i class="intro-spark"></i><i class="intro-spark"></i><i class="intro-spark"></i><i class="intro-spark"></i></div>
-</div>
 <div id="app">
 
 <style>
@@ -156,6 +82,7 @@ body.ro .avatar:not(.has) .mono{cursor:default}
   <button class="btn share" id="share" type="button" aria-label="Share" title="Share your sheet" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3M6.5 6.5 10 3l3.5 3.5M4 11v5h12v-5"/></svg><span>Share</span></button>
   <button class="btn account" id="character-btn" type="button" aria-label="Characters" title="Switch or manage characters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 7v10l-7 4-7-4V7l7-4Z"/><path d="M8.5 10.5 12 8l3.5 2.5v4L12 17l-3.5-2.5v-4Z"/></svg><span>Characters</span></button>
   <button class="btn account" id="account-btn" type="button" aria-label="Friends and rooms" title="Friends and campaign rooms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 2.8-6 6.5-6s6 2 6.5 6M17 5.5a3.5 3.5 0 0 1 0 6.8M18 14c2.1.6 3.3 2.5 3.5 5"/></svg><span>Friends</span></button>
+  <button class="btn account" id="language-btn" type="button" aria-label="Switch language" title="Switch language">العربية</button>
   <div class="status" id="status" role="status" aria-live="polite" data-k="idle"><i></i><span>Opening…</span></div>
 </header>
 
@@ -1187,6 +1114,53 @@ const supabaseAssets = {
   }
 };
 const appEl = $('#app');
+
+/* Arabic interface: translate app-owned labels and messages while leaving character content untouched. */
+const UI_AR = {"Character":"الشخصية","Notes":"الملاحظات","Story":"القصة","Theme":"المظهر","Share":"مشاركة","Characters":"الشخصيات","Friends":"الأصدقاء","Sections":"الأقسام","Opening…":"جارٍ الفتح…","Saving…":"جارٍ الحفظ…","Saved":"تم الحفظ","Offline":"غير متصل","Online":"متصل","Character name":"اسم الشخصية","Name your hero":"سمِّ بطلك","Level":"المستوى","Initiative":"المبادرة","Vitals":"الحالة الحيوية","Hit points":"نقاط الحياة","Temp HP":"نقاط حياة مؤقتة","Mana":"المانا","Armor":"الدرع","Temp Armor":"درع مؤقت","Armor worn":"الدرع المستخدم","Death saves":"إنقاذ الموت","Status":"الحالة","Nothing affecting you right now.":"لا يوجد ما يؤثر عليك الآن.","Equipment":"المعدات","Weapon":"سلاح","Potion":"جرعة","Wearable":"قطعة قابلة للارتداء","Pocket item":"غرض في الجيب","Damage, bonus and range":"الضرر والمكافأة والمدى","A roll and its bonus":"رمية ومكافأتها","Armor, clothes, rings":"درع وملابس وخواتم","Small things you carry":"أغراض صغيرة تحملها","Add item":"+ إضافة غرض","Attack skills":"مهارات الهجوم","Utility skills":"المهارات المساعدة","Add attack skill":"+ إضافة مهارة هجوم","Add utility skill":"+ إضافة مهارة مساعدة","Bonus":"المكافأة","D20 Bonus":"مكافأة D20","Short rest":"راحة قصيرة","Long rest":"راحة طويلة","Add note":"إضافة ملاحظة","New note":"ملاحظة جديدة","Note title":"عنوان الملاحظة","Note text":"نص الملاحظة","No notes yet":"لا توجد ملاحظات بعد","No notes.":"لا توجد ملاحظات.","Write your first note":"اكتب ملاحظتك الأولى","Delete note":"حذف الملاحظة","Add photo":"+ إضافة صورة","Remove photo":"إزالة الصورة","Story title":"عنوان القصة","Untitled story":"قصة بلا عنوان","Chapters":"الفصول","New chapter":"فصل جديد","Chapter title":"عنوان الفصل","Chapter text":"نص الفصل","Your story starts here":"تبدأ قصتك هنا","Begin Chapter 1":"ابدأ الفصل الأول","Delete chapter":"حذف الفصل","Untitled note":"ملاحظة بلا عنوان","Untitled chapter":"فصل بلا عنوان","No chapters yet.":"لا توجد فصول بعد.","Delete":"حذف","Remove":"إزالة","Edit":"تعديل","Save":"حفظ","Cancel":"إلغاء","Done":"تم","Close":"إغلاق","Create":"إنشاء","Add":"إضافة","Copy":"نسخ","Download":"تنزيل","Upload":"رفع","Restore":"استعادة","Choose a copy":"اختر نسخة","Download a copy":"تنزيل نسخة","Replace everything on this sheet":"استبدال كل محتوى هذه الصفحة","Share your sheet":"شارك صفحة شخصيتك","Send a live link":"إرسال رابط مباشر","Where your sheet is saved":"مكان حفظ صفحتك","Send a file":"إرسال ملف","Restore from a copy":"استعادة من نسخة","Friends and rooms":"الأصدقاء والغرف","Friends and campaign rooms":"الأصدقاء وغرف الحملة","Switch or manage characters":"تبديل الشخصيات أو إدارتها","Which powers shape your hero?":"ما القوى التي تشكّل بطلك؟","Off: back to normal":"إيقاف: العودة للوضع العادي","Name of your power":"اسم القوة","Color":"اللون","Moving effect":"تأثير متحرك","Moving effects":"التأثيرات المتحركة","Adjust your picture":"تعديل صورتك","Rotate left":"تدوير لليسار","Rotate right":"تدوير لليمين","Zoom":"تكبير","Reset":"إعادة ضبط","Use picture":"استخدام الصورة","Add a profile picture":"إضافة صورة للملف الشخصي","Profile picture":"صورة الملف الشخصي","Remove profile picture":"إزالة صورة الملف الشخصي","Change profile picture":"تغيير صورة الملف الشخصي","Create a character":"إنشاء شخصية","Switch character":"تبديل الشخصية","Choose a character":"اختر شخصية","Delete selected":"حذف المحددة","Main Character":"الشخصية الرئيسية","New character name":"اسم الشخصية الجديدة","Friends & campaign rooms":"الأصدقاء وغرف الحملة","Sign in":"تسجيل الدخول","Sign up":"إنشاء حساب","Sign out":"تسجيل الخروج","Email":"البريد الإلكتروني","Password":"كلمة المرور","Username":"اسم المستخدم","Display name":"الاسم الظاهر","Create account":"إنشاء حساب","My sheet":"صفحتي","Friend requests":"طلبات الصداقة","Friend’s username":"اسم مستخدم الصديق","Friend username":"اسم مستخدم الصديق","Send request":"إرسال طلب","Campaign rooms":"غرف الحملة","New room name":"اسم الغرفة الجديدة","Invite code":"رمز الدعوة","Create room":"إنشاء غرفة","Join room":"الانضمام إلى غرفة","Room invitations":"دعوات الغرف","Accept":"قبول","Reject":"رفض","Invite":"دعوة","Room":"غرفة","Leave room":"مغادرة الغرفة","Kick":"طرد","DM":"مدير اللعبة","Profile":"الملف الشخصي","Private":"خاص","Public":"عام","Loading…":"جارٍ التحميل…","No friend requests or friends yet.":"لا توجد طلبات صداقة أو أصدقاء بعد.","Sign in to manage characters.":"سجّل الدخول لإدارة الشخصيات.","Could not load friends and rooms.":"تعذر تحميل الأصدقاء والغرف.","Room created. Share its invite code with your friends.":"تم إنشاء الغرفة. شارك رمز الدعوة مع أصدقائك.","Strength":"القوة","Dexterity":"البراعة","Constitution":"البنية","Intelligence":"الذكاء","Wisdom":"الحكمة","Charisma":"الكاريزما","Successes":"نجاحات","Failures":"إخفاقات","On":"تشغيل","Yes":"نعم","No":"لا","None":"لا شيء","Name":"الاسم","Description":"الوصف","Details":"التفاصيل","Quantity":"العدد","Weight":"الوزن","Actions":"الإجراءات","Skip":"تخطي","Switch language":"تغيير اللغة","Change the look of the sheet to match your power":"غيّر مظهر الصفحة ليتناسب مع قوتك","Opening the character sheet":"فتح صفحة الشخصية","Lower level":"خفض المستوى","Raise level":"رفع المستوى","Close photo viewer":"إغلاق عارض الصور","Previous photo":"الصورة السابقة","Next photo":"الصورة التالية","Damage":"الضرر","Roll":"الرمية","Effect":"التأثير","Unlimited":"غير محدود","Equipped":"مجهز","Unnamed item":"غرض بلا اسم","Unnamed skill":"مهارة بلا اسم","Failed":"إخفاقات","Photo unavailable":"الصورة غير متاحة","What members can see":"ما يمكن للأعضاء رؤيته","You control access to your own sheet.":"أنت تتحكم في الوصول إلى صفحتك.","DM only":"مدير اللعبة فقط","Profile only":"الملف الشخصي فقط","Profile + notes":"الملف الشخصي والملاحظات","Everything":"كل شيء","Editing":"تعديل","View":"عرض","Send invite":"إرسال دعوة","Close and delete room":"إغلاق الغرفة وحذفها","No campaign rooms yet. Create one or join with an invite code.":"لا توجد غرف حملة بعد. أنشئ غرفة أو انضم باستخدام رمز دعوة.","No pending room invitations.":"لا توجد دعوات غرف معلّقة.","No player with that username.":"لا يوجد لاعب بهذا الاسم.","That is your own username.":"هذا اسم المستخدم الخاص بك.","A request already exists.":"يوجد طلب مسبق بالفعل.","Friend request sent.":"تم إرسال طلب الصداقة.","Friend request accepted.":"تم قبول طلب الصداقة.","Friend request declined.":"تم رفض طلب الصداقة.","Room sharing choice saved.":"تم حفظ إعداد مشاركة الغرفة.","You left the room.":"لقد غادرت الغرفة.","Room invitation sent. The player must accept it to join.":"تم إرسال دعوة الغرفة. يجب على اللاعب قبولها للانضمام.","Room closed.":"تم إغلاق الغرفة.","You joined the room.":"انضممت إلى الغرفة.","Room invitation rejected.":"تم رفض دعوة الغرفة.","Give the new character a name.":"أدخل اسمًا للشخصية الجديدة.","The account service did not load. Refresh the page and try again.":"تعذر تحميل خدمة الحساب. حدّث الصفحة ثم حاول مجددًا.","Enter your email and password.":"أدخل بريدك الإلكتروني وكلمة المرور.","Signing in…":"جارٍ تسجيل الدخول…","Choose a valid username and display name.":"اختر اسم مستخدم واسم عرض صالحين.","Saving profile…":"جارٍ حفظ الملف الشخصي…","Creating account…":"جارٍ إنشاء الحساب…","Enter an email and a password with at least 8 characters.":"أدخل بريدًا إلكترونيًا وكلمة مرور من 8 أحرف على الأقل.","Check your email to confirm your account, then return here and sign in.":"تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم عد إلى هنا وسجّل الدخول.","That username is already taken.":"اسم المستخدم هذا مستخدم بالفعل.","Open profile":"فتح الملف الشخصي","Choose what this room can see":"اختر ما يمكن لهذه الغرفة رؤيته","Friend username to invite":"اسم مستخدم الصديق لدعوته","Enter your friend’s username.":"أدخل اسم مستخدم صديقك.","Live room updates are unavailable. Close and reopen this panel to refresh.":"تحديثات الغرفة المباشرة غير متاحة. أغلق هذه اللوحة وافتحها مجددًا للتحديث.","Still adding photos…":"جارٍ إضافة الصور…","Only photos can be added here.":"يمكن إضافة الصور فقط هنا.","Arabic":"العربية","English":"الإنجليزية"};
+const UI_ATTRS = ['placeholder','title','aria-label','aria-description'];
+let uiLanguage = localStorage.getItem('grimoire:language') === 'ar' ? 'ar' : 'en';
+function translateUiText(value) {
+  const clean = value.trim();
+  if (UI_AR[clean]) return value.replace(clean, UI_AR[clean]);
+  const invite = clean.match(/^Invite code:\s*(.*)$/i);
+  if (invite) return value.replace(clean, 'رمز الدعوة: ' + invite[1]);
+  const chapter = clean.match(/^Chapter (\d+)$/i);
+  if (chapter) return value.replace(clean, 'الفصل ' + chapter[1]);
+  return value;
+}
+function localizeNode(root = document.body) {
+  if (uiLanguage !== 'ar') return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n => { const translated = translateUiText(n.nodeValue); if (translated !== n.nodeValue) n.nodeValue = translated; });
+  const elements = root.nodeType === 1 ? [root, ...root.querySelectorAll('*')] : [...root.querySelectorAll('*')];
+  elements.forEach(el => UI_ATTRS.forEach(attr => { const value = el.getAttribute(attr); if (value) { const translated = translateUiText(value); if (translated !== value) el.setAttribute(attr, translated); } }));
+}
+function setUiLanguage(language) {
+  const previousLanguage = uiLanguage;
+  uiLanguage = language === 'ar' ? 'ar' : 'en';
+  localStorage.setItem('grimoire:language', uiLanguage);
+  document.documentElement.lang = uiLanguage;
+  document.documentElement.dir = uiLanguage === 'ar' ? 'rtl' : 'ltr';
+  const button = $('#language-btn');
+  button.textContent = uiLanguage === 'ar' ? 'English' : '\u0627\u0644\u0639\u0631\u0628\u064a\u0629';
+  button.title = uiLanguage === 'ar' ? '\u0627\u0644\u062a\u0628\u062f\u064a\u0644 \u0625\u0644\u0649 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629' : 'Switch language';
+  button.setAttribute('aria-label', button.title);
+  if (uiLanguage === 'en' && previousLanguage === 'ar') { location.reload(); return; }
+  if (uiLanguage === 'ar') localizeNode(document.body);
+}
+const languageButton = $('#language-btn');
+setUiLanguage(uiLanguage);
+languageButton.addEventListener('click', () => setUiLanguage(uiLanguage === 'ar' ? 'en' : 'ar'));
+new MutationObserver(records => {
+  if (uiLanguage !== 'ar') return;
+  records.forEach(record => {
+    if (record.type === 'characterData') { const t = translateUiText(record.target.nodeValue); if (t !== record.target.nodeValue) record.target.nodeValue = t; }
+    else if (record.type === 'attributes') { const t = translateUiText(record.target.getAttribute(record.attributeName) || ''); if (t) record.target.setAttribute(record.attributeName, t); }
+    else record.addedNodes.forEach(node => { if (node.nodeType === 1) localizeNode(node); else if (node.nodeType === 3) { const t = translateUiText(node.nodeValue); if (t !== node.nodeValue) node.nodeValue = t; } });
+  });
+}).observe(document.body, {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:UI_ATTRS});
+
 const toastEl = $('#toast');
 let toastT = 0;
 function toast(msg) {
@@ -2395,7 +2369,7 @@ function Desk(o) {
     f.t.textContent = d.title.trim() || (o.story ? 'Untitled chapter' : 'Untitled note');
     if (o.story) { const w = words(d.body); f.s.textContent = fmt(w) + (w === 1 ? ' word' : ' words') + (np ? ' · ' + photos : ''); f.w.textContent = ''; }
     else {
-      const first = (d.body.split('\n').find(x => x.trim()) || '').trim();
+      const first = (d.body.split(/\r?\n/).find(x => x.trim()) || '').trim();
       f.s.textContent = first || (np ? photos : 'Empty note'); f.w.textContent = ago(d.updated);
     }
     f.b.setAttribute('aria-current', d.id === sel ? 'true' : 'false');
@@ -3337,39 +3311,6 @@ $('.tabs').addEventListener('keydown', e => {
 addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
 /* ---------- boot ---------- */
-const introScreen = $('#intro-book-screen'), introBook = $('.intro-book', introScreen);
-const introCover = $('.intro-cover', introBook), introFace = $('.intro-cover-face:not(.intro-cover-back)', introBook);
-const turningPages = h('div', { class: 'intro-turning-pages', 'aria-hidden': 'true' }, Array.from({ length: 6 }, (_, page) => h('i', { class: 'intro-leaf', style: '--page:' + page })));
-introBook.insertBefore(turningPages, introCover);
-const spellInscription = h('div', { class: 'spell-inscription', 'aria-hidden': 'true' },
-  h('strong', {}, 'ARCANA • FOURFOLD SEAL'), h('i', {}),
-  h('span', {}, 'ᚨᚱᚲᚨᚾᚨ · ᚦᚱᛁᚾ · ᛋᛏᚨᚱ'),
-  h('span', {}, 'ᚹᛁᚾᛞ · ᛚᛁᚷᚺᛏ · ᚨᚹᚨᚲᛖ'),
-  h('span', {}, 'ᛞᚱᚨᚹ · ᚦᛖ · ᚺᛖᚱᛟ · ᛟᚾ · ᚦᛁᛋ · ᛈᚨᚷᛖ'), h('i', {}));
-['ᚨᚾᚲᚨ · ᚦᛖᛚᚨ · ᛟᚱᚨᚾ · ᚹᛖᚾ','ᛋᛖᚱᚨ · ᚾᛟᚱᛁ · ᚨᛚᚨ · ᚦᚨᚱ','ᚹᛁᚾᛞ · ᚨᚱᚨ · ᛋᛖᚾᚦ · ᛟᚱ','ᚦᛖᛚ · ᚨᚱᚲ · ᛞᛖᚾ · ᛚᚢᚾ','ᛟᚱᚨ · ᛋᛏᚨᚱ · ᚦᛖᚾ · ᚨᛚ','ᚾᚨᚱ · ᛋᛖᚱ · ᚹᛖᚾ · ᛞᚱᚨ','ᛚᚢᚾ · ᚦᛖᛚ · ᚨᚾᚲ · ᛋᛟᚱ','ᛞᚱᚨᚹ · ᛟᚱᚨ · ᚦᛖᛚ · ᚾᛟᚱ','ᛋᛖᚱ · ᚨᛚᚨ · ᚹᛁᚾᛞ · ᚦᚨᚱ'].forEach(rune => spellInscription.insertBefore(h('span', {}, rune), spellInscription.lastElementChild));
-introBook.insertBefore(spellInscription, introCover);
-const introCrest = h('span', { class: 'intro-crest', 'aria-hidden': 'true' });
-introCrest.innerHTML = '<svg viewBox="0 0 100 100"><defs><linearGradient id="cloverGold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff0b7"/><stop offset=".48" stop-color="#e1bc69"/><stop offset="1" stop-color="#97703a"/></linearGradient></defs><circle cx="50" cy="50" r="40" stroke="currentColor"/><circle cx="50" cy="50" r="36" stroke="currentColor" opacity=".45"/><g fill="url(#cloverGold)" stroke="#f2d996" stroke-width="1.3"><g><path d="M50 49C42 43 33 39 34 29c1-9 11-12 16-2 5-10 15-7 16 2 1 10-8 14-16 20Z"/></g><g transform="rotate(90 50 50)"><path d="M50 49C42 43 33 39 34 29c1-9 11-12 16-2 5-10 15-7 16 2 1 10-8 14-16 20Z"/></g><g transform="rotate(180 50 50)"><path d="M50 49C42 43 33 39 34 29c1-9 11-12 16-2 5-10 15-7 16 2 1 10-8 14-16 20Z"/></g><g transform="rotate(270 50 50)"><path d="M50 49C42 43 33 39 34 29c1-9 11-12 16-2 5-10 15-7 16 2 1 10-8 14-16 20Z"/></g></g><circle cx="50" cy="50" r="3.2" fill="#fff0b7"/><path d="M50 53c0 8 3 13 8 17" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18 50h8m48 0h8M50 18v7m0 50v7" stroke="currentColor" opacity=".7"/></svg>';
-introFace.insertBefore(introCrest, $('.intro-title', introFace));
-const introOrnament = h('span', { class: 'intro-ornament', 'aria-hidden': 'true' });
-introOrnament.innerHTML = '<svg viewBox="0 0 300 400" preserveAspectRatio="none"><path d="M25 30Q150 12 275 30V370Q150 388 25 370Z"/><path d="M35 45C70 64 35 84 35 105S70 145 35 165 70 205 35 225 70 265 35 285 70 325 35 355M265 45C230 64 265 84 265 105S230 145 265 165 230 205 265 225 230 265 265 285 230 325 265 355"/><path d="M48 45Q150 30 252 45M48 355Q150 370 252 355"/><path d="M45 88q24-18 30-42q12 20-1 35q20-4 28-20q2 26-23 34q23 8 23 27q-22-8-29-25q-7 18-29 24q2-20 24-27q-20-2-23-22ZM255 88q-24-18-30-42q-12 20 1 35q-20-4-28-20q-2 26 23 34q-23 8-23 27q22-8 29-25q7 18 29 24q-2-20-24-27q20-2 23-22ZM45 312q24 18 30 42q12-20-1-35q20 4 28 20q2-26-23-34q23-8 23-27q-22 8-29 25q-7-18-29-24q2 20 24 27q-20 2-23 22ZM255 312q-24 18-30 42q-12-20 1-35q-20 4-28 20q-2-26 23-34q-23-8-23-27q22 8 29 25q7-18 29-24q-2 20-24 27q20 2 23 22Z"/></svg>';
-introFace.insertBefore(introOrnament, introCrest);
-let introFinished = false, introFallback = 0;
-function finishIntro(skip) {
-  if (introFinished) return;
-  introFinished = true; clearTimeout(introFallback);
-  const done = () => {
-    introScreen.hidden = true;
-    appEl.inert = !!$('.modal:not([hidden])');
-    if (!appEl.inert) $('#tab-character').focus({ preventScroll: true });
-  };
-  if (skip) { done(); return; }
-  introScreen.classList.add('is-leaving'); setTimeout(done, 540);
-}
-$('#intro-skip').addEventListener('click', () => finishIntro(true));
-introBook.addEventListener('animationend', e => { if (e.target === introBook && e.animationName === 'bookRiseAndDive') finishIntro(false); });
-if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) finishIntro(true);
-else { appEl.inert = true; introFallback = setTimeout(() => finishIntro(false), 6800); }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ tab, n: notes.selected(), s: story.selected() }));
 async function start(d) {
