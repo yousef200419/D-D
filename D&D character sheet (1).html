@@ -751,6 +751,7 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
     </section>
     <section id="online-hub" class="online-section" hidden>
       <div class="online-account"><div><b id="online-name"></b><small id="online-handle"></small></div><div class="online-actions"><button class="btn" id="online-return" type="button" hidden>My sheet</button><button class="btn" id="online-logout" type="button">Sign out</button></div></div>
+      <section class="online-block" id="character-block"><h3>Characters</h3><div class="online-inline"><select id="character-select" aria-label="Choose a character"></select><button class="btn" id="character-new-toggle" type="button">New character</button></div><form class="online-inline" id="character-new-form" hidden><input id="character-new-name" placeholder="Character name" maxlength="80" aria-label="New character name"><button class="btn primary" type="submit">Create</button></form></section>
       <section class="online-block"><h3>Friend requests</h3><div class="online-inline"><input id="friend-handle" placeholder="Friend’s username" maxlength="24" aria-label="Friend username"><button class="btn" id="friend-send" type="button">Send request</button></div><div id="friend-list" class="online-list"></div></section>
       <section class="online-block"><h3>Campaign rooms</h3><div class="online-grid"><form id="room-create-form" class="online-inline"><input id="room-name" placeholder="New room name" maxlength="80" aria-label="New room name"><button class="btn" type="submit">Create room</button></form><form id="room-join-form" class="online-inline"><input id="room-code" placeholder="Invite code" maxlength="40" aria-label="Room invite code"><button class="btn" type="submit">Join room</button></form></div><div id="room-list" class="online-list"></div></section>
     </section>
@@ -759,7 +760,7 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
   </div>
 </div>
 <style>
-.online-card{width:min(680px,100%);max-height:min(88vh,900px);overflow:auto}.online-intro,.online-privacy{color:var(--muted);margin:8px 0 18px}.online-privacy{font-size:14px;margin:20px 0 0}.online-section{display:flex;flex-direction:column;gap:16px}.online-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.online-grid label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:14px}.online-grid label small{font-size:12px;color:var(--faint)}.online-grid input,.online-inline input{min-width:0;height:38px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--text)}.online-actions,.online-inline,.online-account{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.online-inline input{flex:1}.online-account{justify-content:space-between;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:4px}.online-account div{display:flex;flex-direction:column}.online-account small{color:var(--muted)}.online-block{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--hair)}.online-list{display:flex;flex-direction:column;gap:8px}.online-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:4px}.online-row>div{min-width:0;display:flex;flex-direction:column}.online-row small{color:var(--muted);overflow-wrap:anywhere}.online-row select{height:32px;max-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:4px}.online-row .btn{height:30px;padding:0 9px}.online-msg{min-height:22px;margin:12px 0 0;color:var(--brass)}
+.online-card{width:min(680px,100%);max-height:min(88vh,900px);overflow:auto}.online-intro,.online-privacy{color:var(--muted);margin:8px 0 18px}.online-privacy{font-size:14px;margin:20px 0 0}.online-section{display:flex;flex-direction:column;gap:16px}.online-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.online-grid label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:14px}.online-grid label small{font-size:12px;color:var(--faint)}.online-grid input,.online-inline input,.online-inline select{min-width:0;height:38px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--text)}.online-actions,.online-inline,.online-account{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.online-inline input,.online-inline select{flex:1}.online-account{justify-content:space-between;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:4px}.online-account div{display:flex;flex-direction:column}.online-account small{color:var(--muted)}.online-block{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--hair)}.online-list{display:flex;flex-direction:column;gap:8px}.online-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:4px}.online-row>div{min-width:0;display:flex;flex-direction:column}.online-row small{color:var(--muted);overflow-wrap:anywhere}.online-row select{height:32px;max-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:4px}.online-row .btn{height:30px;padding:0 9px}.online-msg{min-height:22px;margin:12px 0 0;color:var(--brass)}
 @media(max-width:560px){.online-grid{grid-template-columns:1fr}.online-row{align-items:flex-start;flex-direction:column}.online-row select{max-width:none;width:100%}.account span{display:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -854,7 +855,8 @@ const LS = 'grimoire:';
 const SUPABASE_URL = 'https://mrvkmzphnwfrmzfozqfd.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_qgpB7YTzjXKhRJ26dliLSA_MgYRvNjo';
 const store = {
-  db: null, sb: null, user: null, viewOwner: null,
+  db: null, sb: null, user: null, viewOwner: null, characterId: 'default', canEditTarget: false, trustedEditor: false,
+  resolvePath(path) { return this.sb && this.characterId !== 'default' ? 'characters/' + this.characterId + '/' + path : path; },
   async init() {
     let db = null;
     try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
@@ -876,16 +878,16 @@ const store = {
   watchDoc(path, cb) {
     if (this.db) return this.db.doc(path).onSnapshot(s => cb(s.exists ? clone(s.data()) : null, s.metadata), e => this.fail(e));
     if (this.sb && this.user) {
-      const owner = this.viewOwner;
+      const owner = this.viewOwner, actualPath = this.resolvePath(path);
       const load = async () => {
-        const { data, error } = await this.sb.from('grimoire_documents').select('payload').eq('owner_id', owner).eq('path', path).maybeSingle();
+        const { data, error } = await this.sb.from('grimoire_documents').select('payload').eq('owner_id', owner).eq('path', actualPath).maybeSingle();
         if (error) { this.fail(error); cb(null, { fromCache: false }); return; }
         cb(data ? clone(data.payload) : null, { fromCache: false });
       };
       load();
-      const channel = this.sb.channel('doc:' + owner + ':' + path).on('postgres_changes', { event: '*', schema: 'public', table: 'grimoire_documents', filter: 'owner_id=eq.' + owner }, ev => {
+      const channel = this.sb.channel('doc:' + owner + ':' + actualPath).on('postgres_changes', { event: '*', schema: 'public', table: 'grimoire_documents', filter: 'owner_id=eq.' + owner }, ev => {
         const row = ev.new && ev.new.path ? ev.new : ev.old;
-        if (row && row.path === path) load();
+        if (row && row.path === actualPath) load();
       }).subscribe();
       return () => { this.sb.removeChannel(channel); };
     }
@@ -895,7 +897,7 @@ const store = {
   watchCol(path, cb) {
     if (this.db) return this.db.collection(path).onSnapshot(s => cb(s.docChanges().map(c => ({ type: c.type, id: c.doc.id, data: clone(c.doc.data() || {}) })), s.metadata), e => this.fail(e));
     if (this.sb && this.user) {
-      const owner = this.viewOwner, prefix = path + '/', known = new Map();
+      const owner = this.viewOwner, prefix = this.resolvePath(path) + '/', known = new Map();
       const load = async initial => {
         const { data, error } = await this.sb.from('grimoire_documents').select('path,payload').eq('owner_id', owner).like('path', prefix + '%');
         if (error) { this.fail(error); return; }
@@ -922,8 +924,8 @@ const store = {
   },
   async write(path, data) {
     if (this.sb) {
-      if (!this.user || this.viewOwner !== this.user.id) throw new Error('This sheet is read-only.');
-      const { error } = await this.sb.from('grimoire_documents').upsert({ owner_id: this.user.id, path, payload: data, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,path' });
+      if (!this.user || (this.viewOwner !== this.user.id && !this.canEditTarget)) throw new Error('This sheet is read-only.');
+      const { error } = await this.sb.from('grimoire_documents').upsert({ owner_id: this.viewOwner, path: this.resolvePath(path), payload: data, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,path' });
       if (error) throw error;
       return;
     }
@@ -936,8 +938,8 @@ const store = {
   },
   async remove(path) {
     if (this.sb) {
-      if (!this.user || this.viewOwner !== this.user.id) throw new Error('This sheet is read-only.');
-      const { error } = await this.sb.from('grimoire_documents').delete().eq('owner_id', this.user.id).eq('path', path);
+      if (!this.user || (this.viewOwner !== this.user.id && !this.canEditTarget)) throw new Error('This sheet is read-only.');
+      const { error } = await this.sb.from('grimoire_documents').delete().eq('owner_id', this.viewOwner).eq('path', this.resolvePath(path));
       if (error) throw error;
       return;
     }
@@ -966,6 +968,10 @@ class Saver {
   }
 }
 const flushAll = () => savers.forEach(s => s.flush());
+async function flushAllWait() {
+  flushAll();
+  while ([...savers].some(s => !s.idle())) await new Promise(r => setTimeout(r, 25));
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushAll(); });
 addEventListener('pagehide', flushAll);
 
@@ -1045,19 +1051,19 @@ let onRoChange = null;
 let assets = null, assetsKnown = false, downloads = null, canLink = false;
 const supabaseAssets = {
   async upload(blob, docPath) {
-    if (!store.sb || !store.user || store.viewOwner !== store.user.id) throw new Error('Sign in to upload photos.');
+    if (!store.sb || !store.user || (store.viewOwner !== store.user.id && !store.canEditTarget)) throw new Error('Sign in to upload photos.');
     const id = store.user.id + '/' + uid();
     const { error: uploadError } = await store.sb.storage.from('grimoire-media').upload(id, blob, { contentType: blob.type || 'application/octet-stream', upsert: false });
     if (uploadError) throw uploadError;
-    const { error: refError } = await store.sb.from('grimoire_media_refs').insert({ owner_id: store.user.id, object_path: id, doc_path: docPath || 'sheet/character' });
+    const { error: refError } = await store.sb.from('grimoire_media_refs').insert({ owner_id: store.viewOwner, object_path: id, doc_path: store.resolvePath(docPath || 'sheet/character') });
     if (refError) { await store.sb.storage.from('grimoire-media').remove([id]); throw refError; }
     return { id, sizeBytes: blob.size, contentType: blob.type };
   },
   async delete(id) {
-    if (!store.sb || !store.user || typeof id !== 'string' || !id.startsWith(store.user.id + '/')) return { deleted: false };
+    if (!store.sb || !store.user || (store.viewOwner !== store.user.id && !store.canEditTarget) || typeof id !== 'string') return { deleted: false };
     const { error } = await store.sb.storage.from('grimoire-media').remove([id]);
     if (error) throw error;
-    const { error: refError } = await store.sb.from('grimoire_media_refs').delete().eq('owner_id', store.user.id).eq('object_path', id);
+    const { error: refError } = await store.sb.from('grimoire_media_refs').delete().eq('owner_id', store.viewOwner).eq('object_path', id);
     if (refError) throw refError;
     remoteAssetUrls.delete(id);
     return { deleted: true };
@@ -1206,7 +1212,7 @@ const skill = s => {
 };
 const eqItem = e => {
   e = e || {};
-  return { id: String(e.id || uid()), name: str(e.name, 80), type: EQT.includes(e.type) ? e.type : (e.eq ? 'wearable' : 'pocket'), qty: clamp(toInt(e.qty, 1), 1, 9999), note: str(e.note, 600), eq: !!e.eq, dmg: str(e.dmg, 60), bonus: clamp(toInt(e.bonus, 0), -99, 99), range: str(e.range, 40), roll: str(e.roll, 60), icon: ICON_SVG[e.icon] ? e.icon : '', color: HEXRE.test(e.color || '') ? e.color.toLowerCase() : '' };
+  return { id: String(e.id || uid()), name: str(e.name, 80), type: EQT.includes(e.type) ? e.type : (e.eq ? 'wearable' : 'pocket'), qty: clamp(toInt(e.qty, 1), 0, 9999), note: str(e.note, 600), eq: !!e.eq, dmg: str(e.dmg, 60), bonus: clamp(toInt(e.bonus, 0), -99, 99), range: str(e.range, 40), roll: str(e.roll, 60), icon: ICON_SVG[e.icon] ? e.icon : '', color: HEXRE.test(e.color || '') ? e.color.toLowerCase() : '' };
 };
 const fmtBonus = b => (b < 0 ? '-' : '+') + Math.abs(b);
 function parseBonus(v) {
@@ -1369,7 +1375,7 @@ function mkEq() {
   const li = h('li', { class: 'eqi' });
   const it = () => C.equipment.find(e => e.id === li.dataset.id);
   const name = h('input', { class: 'ghost eqi-name', type: 'text', placeholder: 'Item name', 'aria-label': 'Item name', maxlength: 80, dir: 'auto', autocomplete: 'off' });
-  const qty = h('input', { type: 'number', min: 1, max: 9999, inputmode: 'numeric', 'aria-label': 'Quantity' });
+  const qty = h('input', { type: 'number', min: 0, max: 9999, inputmode: 'numeric', 'aria-label': 'Quantity' });
   const accent = h('input', { type: 'color', class: 'accent-pick', value: '#d2a94f', title: 'Choose item accent color', 'aria-label': 'Item accent color' });
   const rm = h('button', { class: 'rm', type: 'button', 'aria-label': 'Remove item', title: 'Remove item' }, '×');
   const kind = h('select', { class: 'kind', 'aria-label': 'Item type' }, EQT.map(t => h('option', { value: t }, EQ_LABEL[t])));
@@ -1412,7 +1418,7 @@ function mkEq() {
   dmg.addEventListener('input', () => { const x = it(); if (x) { x.dmg = dmg.value; save(); } });
   range.addEventListener('input', () => { const x = it(); if (x) { x.range = range.value; save(); } });
   roll.addEventListener('input', () => { const x = it(); if (x) { x.roll = roll.value; save(); } });
-  qty.addEventListener('input', () => { const x = it(), n = parseInt(qty.value, 10); if (x && n > 0) { x.qty = clamp(n, 1, 9999); save(); } });
+  qty.addEventListener('input', () => { const x = it(), n = parseInt(qty.value, 10); if (x && n >= 0) { x.qty = clamp(n, 0, 9999); save(); } });
   qty.addEventListener('change', () => { const x = it(); if (x) qty.value = x.qty; });
   kind.addEventListener('change', () => { const x = it(); if (x && EQT.includes(kind.value)) { x.type = kind.value; paint(); save(); } });
   on.addEventListener('change', () => { const x = it(); if (x) { x.eq = on.checked; paint(); save(); } });
@@ -1652,7 +1658,16 @@ $('#utility-add').addEventListener('click', () => addSkill('utility'));
 
 $('#view-character').addEventListener('focusout', () => setTimeout(paint, 0));
 function onChar(data, meta) {
-  if (data && charSaver.idle()) { C = norm(data); paint(); }
+  if (data && charSaver.idle()) {
+    C = norm(data); paint();
+    if (store.characterId === 'default') {
+      const option = $('#character-select option[value="default"]'), label = C.name.trim() || 'Main Character';
+      if (option && option.textContent !== label) {
+        option.textContent = label;
+        if (store.sb && store.user && store.viewOwner === store.user.id) store.sb.from('grimoire_characters').update({ name: label }).eq('owner_id', store.user.id).eq('id', 'default').then(() => {}).catch(() => {});
+      }
+    }
+  }
   if (!meta || !meta.fromCache) markReady('char');
 }
 
@@ -2634,7 +2649,7 @@ function snapshotHtml(imgs) {
     if (e.type === 'weapon') { if (e.dmg) s.push(stat('Damage', esc(e.dmg))); if (e.bonus) s.push(stat('Bonus', fmtBonus(e.bonus))); if (e.range) s.push(stat('Range', esc(e.range))); }
     if (e.type === 'potion') { if (e.roll) s.push(stat('Roll', esc(e.roll))); if (e.bonus) s.push(stat('Bonus', fmtBonus(e.bonus))); }
     const accent = HEXRE.test(e.color || '') ? ' style="--c:' + e.color + '"' : '';
-    return '<li class="card" data-t="' + e.type + '"' + accent + '><div class="top-row"><span class="ico">' + svgIcon(iconOf(e)) + '</span><span class="nm" dir="auto">' + (esc(e.name.trim()) || '<span class="none">Unnamed item</span>') + '</span>' + (e.qty > 1 ? '<span class="qty">×' + e.qty + '</span>' : '') + '</div>'
+    return '<li class="card" data-t="' + e.type + '"' + accent + '><div class="top-row"><span class="ico">' + svgIcon(iconOf(e)) + '</span><span class="nm" dir="auto">' + (esc(e.name.trim()) || '<span class="none">Unnamed item</span>') + '</span>' + (e.qty !== 1 ? '<span class="qty">×' + e.qty + '</span>' : '') + '</div>'
       + '<div class="sub"><span class="kind">' + EQ_LABEL[e.type] + '</span>' + (e.eq ? '<span class="tag">Equipped</span>' : '') + '</div>'
       + (s.length ? '<div class="stats">' + s.join('') + '</div>' : '')
       + (e.note.trim() ? '<p class="note" dir="auto">' + esc(e.note) + '</p>' : '') + '</li>';
@@ -2836,20 +2851,84 @@ online.dlg.addEventListener('click', e => { if (e.target === online.dlg && !stor
 $('#online-signup-toggle').addEventListener('click', () => { $('#online-signup-fields').hidden = false; $('#online-login').hidden = true; $('#online-signup-toggle').hidden = true; $('#online-signup').hidden = false; online.intro.textContent = 'Create an account, then choose a username your friends can search for.'; });
 async function activateAccount(user) {
   store.user = user; store.viewOwner = new URLSearchParams(location.search).get('profile') || user.id;
+  store.trustedEditor = false; store.canEditTarget = false;
+  const requestedCharacter = new URLSearchParams(location.search).get('character');
+  store.characterId = requestedCharacter || (store.viewOwner === user.id ? (localStorage.getItem('grimoire:active:' + user.id) || 'default') : 'default');
   S.ro = store.viewOwner !== user.id;
-  const { data, error } = await store.sb.from('grimoire_profiles').select('username,display_name').eq('user_id', user.id).maybeSingle();
+  const { data, error } = await store.sb.from('grimoire_profiles').select('username,display_name,trusted_editor').eq('user_id', user.id).maybeSingle();
   if (error) { showOnlineAuth(false); openOverlay(online.dlg, $('#online-email')); onlineMessage('Could not load your profile: ' + error.message, true); return; }
   if (!data) { showOnlineAuth(true); openOverlay(online.dlg, $('#online-username')); return; }
+  store.trustedEditor = !!data.trusted_editor;
+  if (store.viewOwner !== user.id && store.trustedEditor) {
+    const { data: friendship } = await store.sb.from('friend_requests').select('requester_id,receiver_id').eq('status', 'accepted').or('requester_id.eq.' + user.id + ',receiver_id.eq.' + user.id);
+    store.canEditTarget = !!(friendship || []).some(f =>
+      (f.requester_id === user.id && f.receiver_id === store.viewOwner)
+      || (f.receiver_id === user.id && f.requester_id === store.viewOwner));
+  }
+  S.ro = store.viewOwner !== user.id && !store.canEditTarget;
+  await loadCharacterPicker();
   $('#online-handle').textContent = '@' + data.username;
-  $('#online-name').textContent = data.display_name;
+  $('#online-name').textContent = data.display_name + (store.trustedEditor ? ' · Party editor' : '');
   if (!online.started) { assets = supabaseAssets; assetsKnown = true; await migrateLocalSheet(); online.started = true; await startData(); }
   if (!online.dlg.hidden) { online.auth.hidden = true; online.hub.hidden = false; loadSocial(); }
   refreshStatus();
 }
+async function loadCharacterPicker() {
+  const picker = $('#character-select'), requested = store.characterId;
+  const { data, error } = await store.sb.from('grimoire_characters').select('id,name').eq('owner_id', store.viewOwner).order('created_at', { ascending: true });
+  let chars = error ? [] : (data || []);
+  if (store.viewOwner === store.user.id && !chars.some(c => c.id === 'default')) {
+    const created = await store.sb.from('grimoire_characters').insert({ owner_id: store.user.id, id: 'default', name: 'Main Character' }).select('id,name').single();
+    if (!created.error) chars = [...chars, created.data];
+  }
+  chars.sort((a, b) => (a.id === 'default' ? -1 : b.id === 'default' ? 1 : a.name.localeCompare(b.name)));
+  if (chars.some(c => c.id === requested)) store.characterId = requested;
+  else store.characterId = chars[0]?.id || 'default';
+  picker.replaceChildren();
+  chars.forEach(c => picker.append(h('option', { value: c.id }, c.name)));
+  picker.value = store.characterId;
+  picker.disabled = chars.length < 2;
+  const own = store.viewOwner === store.user.id;
+  $('#character-new-toggle').hidden = !own;
+  $('#character-new-form').hidden = true;
+  if (own) localStorage.setItem('grimoire:active:' + store.user.id, store.characterId);
+}
+function characterRoute(ownerId, characterId) {
+  const url = new URL(location.href);
+  if (ownerId === store.user.id) url.searchParams.delete('profile');
+  else url.searchParams.set('profile', ownerId);
+  if (!characterId || characterId === 'default') url.searchParams.delete('character');
+  else url.searchParams.set('character', characterId);
+  return url.pathname.replace(/\/{2,}/g, '/') + url.search + url.hash;
+}
+$('#character-select').addEventListener('change', async e => {
+  await flushAllWait();
+  const next = e.currentTarget.value;
+  if (store.viewOwner === store.user.id) localStorage.setItem('grimoire:active:' + store.user.id, next);
+  location.href = characterRoute(store.viewOwner, next);
+});
+$('#character-new-toggle').addEventListener('click', () => {
+  const form = $('#character-new-form'); form.hidden = !form.hidden;
+  if (!form.hidden) $('#character-new-name').focus();
+});
+$('#character-new-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (store.viewOwner !== store.user.id) return;
+  const name = $('#character-new-name').value.trim();
+  if (!name) { onlineMessage('Give the new character a name.', true); return; }
+  const id = 'c-' + uid();
+  const { error } = await store.sb.from('grimoire_characters').insert({ owner_id: store.user.id, id, name });
+  if (error) { onlineMessage(error.message, true); return; }
+  await flushAllWait();
+  localStorage.setItem('grimoire:active:' + store.user.id, id);
+  location.href = characterRoute(store.user.id, id);
+});
 async function migrateLocalSheet() {
   if (!store.sb || !store.user || store.viewOwner !== store.user.id) return;
   const { data, error } = await store.sb.from('grimoire_documents').select('path').eq('owner_id', store.user.id).limit(1);
   if (error || (data && data.length)) return;
+  store.characterId = 'default';
+  localStorage.setItem('grimoire:active:' + store.user.id, 'default');
   const prefix = LS, rows = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
@@ -2913,8 +2992,8 @@ $('#online-signup').addEventListener('click', async () => {
   if (error) { onlineMessage(error.message.includes('duplicate') ? 'That username is already taken.' : error.message, true); return; }
   await activateAccount(user);
 });
-$('#online-logout').addEventListener('click', async () => { if (store.sb) await store.sb.auth.signOut(); location.href = location.pathname; });
-$('#online-return').addEventListener('click', () => { location.href = location.pathname; });
+$('#online-logout').addEventListener('click', async () => { if (store.sb) await store.sb.auth.signOut(); location.href = location.pathname.replace(/\/{2,}/g, '/'); });
+$('#online-return').addEventListener('click', () => { location.href = characterRoute(store.user.id, 'default'); });
 
 function socialRow(main, sub, controls) {
   const row = h('div', { class: 'online-row' }), text = h('div', {});
@@ -2940,7 +3019,7 @@ async function loadSocial() {
         decline.addEventListener('click', async () => { const r = await store.sb.from('friend_requests').update({ status: 'declined' }).eq('id', req.id); if (r.error) onlineMessage(r.error.message, true); else { onlineMessage('Friend request declined.'); loadSocial(); } });
         actions.append(accept, decline);
       }
-      if (req.status === 'accepted' && p) { const open = h('button', { class: 'btn', type: 'button' }, 'Open profile'); open.addEventListener('click', () => { location.href = location.pathname + '?profile=' + encodeURIComponent(other); }); actions.append(open); }
+      if (req.status === 'accepted' && p && store.trustedEditor) { const open = h('button', { class: 'btn', type: 'button' }, 'Open profile'); open.addEventListener('click', () => { location.href = characterRoute(other, 'default'); }); actions.append(open); }
       const label = p ? p.display_name : 'Player';
       fr.append(socialRow(label, p ? '@' + p.username + ' · ' + (req.status === 'pending' ? (incoming ? 'request received' : 'request sent') : 'friend') : 'Friend request', actions));
     });
@@ -2949,26 +3028,36 @@ async function loadSocial() {
     if (me) throw me;
     for (const m of memberships || []) {
       const room = m.campaign_rooms; if (!room) continue;
-      const group = h('div', { class: 'online-block' }), title = h('h3', {}, room.name + (m.role === 'host' ? ' · Host' : '')); group.append(title);
+      const group = h('div', { class: 'online-block' }), title = h('h3', {}, room.name + (m.role === 'host' ? ' · DM' : '')); group.append(title);
       if (m.role === 'host') group.append(h('small', {}, 'Invite code: ' + room.invite_code));
       const scope = h('select', { 'aria-label': 'Choose what this room can see' });
-      [['profile','Profile only'],['profile_notes','Profile + notes'],['all','Everything']].forEach(([v,l]) => scope.append(h('option', { value: v }, l)));
+      [['dm_only','DM only'],['profile','Profile only'],['profile_notes','Profile + notes'],['all','Everything']].forEach(([v,l]) => scope.append(h('option', { value: v }, l)));
       scope.value = m.share_scope; scope.addEventListener('change', async () => { const r = await store.sb.from('room_members').update({ share_scope: scope.value }).eq('room_id', room.id).eq('user_id', uid); if (r.error) onlineMessage(r.error.message, true); else onlineMessage('Room sharing choice saved.'); });
       const scopeRow = h('div', { class: 'online-row' }); scopeRow.append(h('div', {}, h('b', {}, 'What members can see'), h('small', {}, 'You control access to your own sheet.')), scope); group.append(scopeRow);
-      const { data: members, error: mErr } = await store.sb.from('room_members').select('user_id,role').eq('room_id', room.id);
+      const { data: members, error: mErr } = await store.sb.from('room_members').select('user_id,role,share_scope').eq('room_id', room.id);
       if (mErr) throw mErr;
       const memberIds = (members || []).map(x => x.user_id); let profs = [];
       if (memberIds.length) { const q = await store.sb.from('grimoire_profiles').select('user_id,username,display_name').in('user_id', memberIds); if (q.error) throw q.error; profs = q.data || []; }
       const roomPmap = new Map(profs.map(p => [p.user_id, p]));
       members.forEach(member => {
         const p = roomPmap.get(member.user_id), actions = h('div', { class: 'online-actions' });
-        if (member.user_id !== uid) { const open = h('button', { class: 'btn', type: 'button' }, 'View'); open.addEventListener('click', () => { location.href = location.pathname + '?profile=' + encodeURIComponent(member.user_id); }); actions.append(open); }
-        group.append(socialRow((p ? p.display_name : 'Room member') + (member.role === 'host' ? ' · Host' : ''), p ? '@' + p.username : 'In this campaign room', actions));
+        if (member.user_id !== uid && (m.role === 'host' || member.share_scope !== 'dm_only' || (store.trustedEditor && (p || false)))) {
+          const open = h('button', { class: 'btn', type: 'button' }, store.canEditTarget && member.user_id === store.viewOwner ? 'Editing' : 'View');
+          open.addEventListener('click', () => { location.href = characterRoute(member.user_id, 'default'); }); actions.append(open);
+        }
+        group.append(socialRow((p ? p.display_name : 'Room member') + (member.role === 'host' ? ' · DM' : ''), p ? '@' + p.username : 'In this campaign room', actions));
       });
       if (m.role === 'host') {
         const invite = h('form', { class: 'online-inline' }), inp = h('input', { placeholder: 'Friend username', maxlength: 24, 'aria-label': 'Friend username to invite' }), add = h('button', { class: 'btn', type: 'submit' }, 'Invite friend');
         invite.append(inp, add); invite.addEventListener('submit', async e => { e.preventDefault(); const found = await store.sb.rpc('lookup_profile', { p_username: inp.value.trim() }); if (found.error || !found.data || !found.data[0]) { onlineMessage(found.error ? found.error.message : 'No player with that username.', true); return; } const r = await store.sb.rpc('invite_friend_to_room', { p_room_id: room.id, p_friend_id: found.data[0].user_id }); if (r.error) onlineMessage(r.error.message, true); else { onlineMessage('Friend added to the room.'); loadSocial(); } });
         group.append(invite);
+        const close = h('button', { class: 'btn', type: 'button' }, 'Close and delete room');
+        close.addEventListener('click', async () => {
+          if (!confirm('Close this room and remove all of its members? This cannot be undone.')) return;
+          const { error } = await store.sb.from('campaign_rooms').delete().eq('id', room.id);
+          if (error) onlineMessage(error.message, true); else { onlineMessage('Room closed.'); loadSocial(); }
+        });
+        group.append(close);
       }
       rr.append(group);
     }
