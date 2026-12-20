@@ -2786,6 +2786,7 @@ function snapshotHtml(imgs) {
     + '<section class="sec" id="story"><h2 dir="auto">' + (esc(storyTitle.trim()) || 'Untitled story') + '</h2>' + (chs.length ? '<div class="docs">' + chs.map((d, i) => '<article class="doc chap panel"><span class="eyebrow">Chapter ' + (i + 1) + '</span><h3 dir="auto">' + (esc(d.title.trim()) || 'Untitled chapter') + '</h3>' + (d.body.trim() ? '<div class="txt" dir="auto">' + esc(d.body) + '</div>' : '') + gallery(d.images) + '</article>').join('') + '</div>' : '<p class="none">No chapters yet.</p>') + '</section>'
     + '</main><footer><p>A read-only copy of this sheet, saved ' + esc(when) + '.</p></footer>'
     + '<scr' + 'ipt type="application/json" id="grimoire-data">' + JSON.stringify({ app: 'grimoire', v: 1, character: C, story: { title: storyTitle }, notes: nts, chapters: chs }).replace(/</g, '\\u003c') + '<\/script></body></html>';
+
 }
 const snapName = () => ((C.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Character') + ' sheet.html');
 
@@ -3341,5 +3342,53 @@ if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude
 else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
 })();
 </script>
+<style id="arabic-layout-fixes">
+html[dir="rtl"] .big,
+html[dir="rtl"] .worn,
+html[dir="rtl"] .of input,
+html[dir="rtl"] .temp input,
+html[dir="rtl"] .initiative-box input { text-align:center; }
+html[dir="rtl"] .vital > header { width:100%; text-align:center; }
+html[dir="rtl"] .vital > header h3 { width:100%; text-align:center; }
+html[dir="rtl"] .nudge { direction:ltr; }
+html[dir="rtl"] .temp { direction:rtl; letter-spacing:0; text-transform:none; }
+html[dir="rtl"] .btn,
+html[dir="rtl"] .state,
+html[dir="rtl"] .initiative-box label,
+html[dir="rtl"] .cb-st,
+html[dir="rtl"] .ds-clear,
+html[dir="rtl"] .st-add,
+html[dir="rtl"] .st-opt,
+html[dir="rtl"] .tile,
+html[dir="rtl"] .power-tag { letter-spacing:0; text-transform:none; }
+html[dir="rtl"] .lvl { padding-left:0; padding-right:30px; border-left:0; border-right:1px solid var(--hair); }
+html[dir="rtl"] .cb+.cb { border-left:0; border-right:1px solid var(--hair); }
+html[dir="rtl"] .avatar.can:not(.has)::after,
+html[dir="rtl"] .av-x,
+html[dir="rtl"] .av-edit { right:auto; left:-4px; }
+html[dir="rtl"] .av-edit { left:-2px; }
+html[dir="rtl"] .st-opt { border-left:1px solid var(--line); border-right:3px solid var(--k); }
+html[dir="rtl"] .card { border-left:1px solid var(--line); border-right:3px solid var(--c); }
+html[dir="rtl"] .rail { border-right:0; border-left:1px solid var(--hair); }
+html[dir="rtl"] .block h2::before { margin-right:0; margin-left:12px; }
+html[dir="rtl"] .tabs button { white-space:nowrap; }
+@media (max-width:720px) {
+  html[dir="rtl"] .cb+.cb { border-right:0; }
+}
+@media (max-width:640px) {
+  html[dir="rtl"] .top { gap:4px; padding-inline:8px; }
+  html[dir="rtl"] .tabs { flex:1; min-width:0; justify-content:center; }
+  html[dir="rtl"] .tabs button { padding-inline:4px; font-size:11px; }
+  html[dir="rtl"] .account { flex:none; padding-inline:6px; }
+  html[dir="rtl"] .account span { display:none; }
+  html[dir="rtl"] #language-btn { min-width:52px; padding-inline:5px; }
+  html[dir="rtl"] .lvl { padding-right:0; border-right:0; }
+  html[dir="rtl"] .cb+.cb { border-top:1px solid var(--hair); }
+}
+@media (max-width:390px) {
+  html[dir="rtl"] .status { display:none; }
+  html[dir="rtl"] .tabs button { padding-inline:3px; font-size:10px; }
+}
+</style>
 </body>
 </html>
