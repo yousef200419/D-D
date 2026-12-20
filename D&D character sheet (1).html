@@ -299,7 +299,7 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
       <article class="panel vital ticks" style="--c:var(--hp)">
         <header><h3>Hit points</h3></header>
         <div class="ring">
-          <svg viewBox="0 0 160 160" aria-hidden="true"><circle class="trk" cx="80" cy="80" r="68"/><circle class="arc" id="hp-arc" cx="80" cy="80" r="68"/><circle class="tmp-arc" id="hp-tmp" cx="80" cy="80" r="77"/></svg>
+          <svg viewBox="0 0 160 160" aria-hidden="true"><defs><clipPath id="hp-glyph-clip"><path d="M80 145C70 136 17 96 17 56C17 32 33 17 52 17C65 17 75 24 80 34C85 24 95 17 108 17C127 17 143 32 143 56C143 96 90 136 80 145Z"/></clipPath></defs><path class="glyph-back" d="M80 145C70 136 17 96 17 56C17 32 33 17 52 17C65 17 75 24 80 34C85 24 95 17 108 17C127 17 143 32 143 56C143 96 90 136 80 145Z"/><rect class="glyph-fill" id="hp-fill" x="0" y="160" width="160" height="0" clip-path="url(#hp-glyph-clip)"/><path class="glyph-outline" d="M80 145C70 136 17 96 17 56C17 32 33 17 52 17C65 17 75 24 80 34C85 24 95 17 108 17C127 17 143 32 143 56C143 96 90 136 80 145Z"/><circle class="tmp-arc" id="hp-tmp" cx="80" cy="80" r="77" transform="rotate(-90 80 80)"/></svg>
           <div class="ring-in">
             <input class="big" id="hp-cur" type="number" inputmode="numeric" min="0" aria-label="Current hit points">
             <div class="of"><span>of</span><input id="hp-max" type="number" inputmode="numeric" min="1" aria-label="Maximum hit points"></div>
@@ -316,16 +316,16 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
       </article>
 
       <article class="panel vital ticks" style="--c:var(--mana)">
-        <header><h3>Mana</h3></header>
-        <div class="ring">
-          <svg viewBox="0 0 160 160" aria-hidden="true"><circle class="trk" cx="80" cy="80" r="68"/><circle class="arc" id="mana-arc" cx="80" cy="80" r="68"/></svg>
+        <header class="vital-head"><h3 id="resource-title">Mana</h3><button class="resource-toggle" id="resource-toggle" type="button" aria-label="Switch to Energy" title="Switch to Energy">Use Energy</button></header>
+        <div class="ring glyph resource-glyph" id="resource-glyph" data-shape="bottle">
+          <svg viewBox="0 0 160 160" aria-hidden="true"><defs><clipPath id="resource-glyph-clip"><path id="resource-glyph-clip-path" d="M59 14h42v28l-8 10v13c0 8 29 26 29 49v15c0 11-9 20-20 20H58c-11 0-20-9-20-20v-15c0-23 29-41 29-49V52l-8-10z"/></clipPath></defs><path class="glyph-back" id="resource-glyph-back" d="M59 14h42v28l-8 10v13c0 8 29 26 29 49v15c0 11-9 20-20 20H58c-11 0-20-9-20-20v-15c0-23 29-41 29-49V52l-8-10z"/><rect class="glyph-fill" id="mana-fill" x="0" y="160" width="160" height="0" clip-path="url(#resource-glyph-clip)"/><path class="glyph-outline" id="resource-glyph-outline" d="M59 14h42v28l-8 10v13c0 8 29 26 29 49v15c0 11-9 20-20 20H58c-11 0-20-9-20-20v-15c0-23 29-41 29-49V52l-8-10z"/></svg>
           <div class="ring-in">
             <input class="big" id="mana-cur" type="number" inputmode="numeric" min="0" aria-label="Current mana">
             <div class="of"><span>of</span><input id="mana-max" type="number" inputmode="numeric" min="1" aria-label="Maximum mana"></div>
           </div>
         </div>
         <div class="slot"><span class="state" id="mana-state" data-s="ok">Charged</span></div>
-        <div class="nudge" role="group" aria-label="Adjust mana">
+        <div class="nudge" id="resource-nudge" role="group" aria-label="Adjust mana">
           <button type="button" data-n="mana" data-d="-50" aria-label="Spend 50 mana">−50</button>
           <button type="button" data-n="mana" data-d="-5" aria-label="Spend 5 mana">−5</button>
           <button type="button" data-n="mana" data-d="-1" aria-label="Spend 1 mana">−1</button>
@@ -1131,13 +1131,36 @@ Object.assign(UI_AR, {
   '+ Open':'\u002b \u0641\u062a\u062d',
   'Open characters':'\u0627\u0644\u0634\u062e\u0635\u064a\u0627\u062a \u0627\u0644\u0645\u0641\u062a\u0648\u062d\u0629',
   'Second character sheet':'\u0635\u0641\u062d\u0629 \u0634\u062e\u0635\u064a\u0629 \u062b\u0627\u0646\u064a\u0629',
+  'Energy':'\u0627\u0644\u0637\u0627\u0642\u0629',
+  'Depleted':'\u0646\u0641\u062f\u062a',
+  'Use Energy':'\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0637\u0627\u0642\u0629',
+  'Use Mana':'\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0645\u0627\u0646\u0627',
+  'Adjust mana':'\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0627\u0646\u0627',
+  'Adjust energy':'\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0637\u0627\u0642\u0629',
+  'Switch to Energy':'\u0627\u0644\u062a\u0628\u062f\u064a\u0644 \u0625\u0644\u0649 \u0627\u0644\u0637\u0627\u0642\u0629',
+  'Switch to Mana':'\u0627\u0644\u062a\u0628\u062f\u064a\u0644 \u0625\u0644\u0649 \u0627\u0644\u0645\u0627\u0646\u0627',
   'Side-by-side view needs a wider screen. The character is open in the tabs above.':'\u064a\u062d\u062a\u0627\u062c \u0627\u0644\u0639\u0631\u0636 \u0627\u0644\u062c\u0627\u0646\u0628\u064a \u0625\u0644\u0649 \u0634\u0627\u0634\u0629 \u0623\u0648\u0633\u0639. \u0627\u0644\u0634\u062e\u0635\u064a\u0629 \u0645\u0641\u062a\u0648\u062d\u0629 \u0641\u064a \u0627\u0644\u0639\u0644\u0627\u0645\u0627\u062a \u0623\u0639\u0644\u0627\u0647.'
+});
+Object.assign(UI_AR, {
+  'Current mana':'\u0642\u064a\u0645\u0629 \u0627\u0644\u0645\u0627\u0646\u0627 \u0627\u0644\u062d\u0627\u0644\u064a\u0629',
+  'Maximum mana':'\u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649 \u0644\u0644\u0645\u0627\u0646\u0627',
+  'Current energy':'\u0645\u0633\u062a\u0648\u0649 \u0627\u0644\u0637\u0627\u0642\u0629 \u0627\u0644\u062d\u0627\u0644\u064a',
+  'Maximum energy':'\u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649 \u0644\u0644\u0637\u0627\u0642\u0629',
+  'Mana cost':'\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0645\u0627\u0646\u0627',
+  'Energy cost':'\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0637\u0627\u0642\u0629',
+  'Adjust mana':'\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0627\u0646\u0627',
+  'Adjust energy':'\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0637\u0627\u0642\u0629',
+  'Low mana':'\u0627\u0644\u0645\u0627\u0646\u0627 \u0645\u0646\u062e\u0641\u0636\u0629',
+  'Low energy':'\u0627\u0644\u0637\u0627\u0642\u0629 \u0645\u0646\u062e\u0641\u0636\u0629',
+  'Restore hit points, mana and every skill to full. Clears temp HP and death saves.':'\u0627\u0633\u062a\u0639\u062f \u0646\u0642\u0627\u0637 \u0627\u0644\u062d\u064a\u0627\u0629 \u0648\u0627\u0644\u0645\u0627\u0646\u0627 \u0648\u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a \u0643\u0627\u0645\u0644\u0629. \u064a\u0645\u0633\u062d \u0646\u0642\u0627\u0637 \u0627\u0644\u062d\u064a\u0627\u0629 \u0627\u0644\u0645\u0624\u0642\u062a\u0629 \u0648\u0625\u0646\u0642\u0627\u0630 \u0627\u0644\u0645\u0648\u062a.',
+  'Restore hit points, energy and every skill to full. Clears temp HP and death saves.':'\u0627\u0633\u062a\u0639\u062f \u0646\u0642\u0627\u0637 \u0627\u0644\u062d\u064a\u0627\u0629 \u0648\u0627\u0644\u0637\u0627\u0642\u0629 \u0648\u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a \u0643\u0627\u0645\u0644\u0629. \u064a\u0645\u0633\u062d \u0646\u0642\u0627\u0637 \u0627\u0644\u062d\u064a\u0627\u0629 \u0627\u0644\u0645\u0624\u0642\u062a\u0629 \u0648\u0625\u0646\u0642\u0627\u0630 \u0627\u0644\u0645\u0648\u062a.'
 });
 const UI_ATTRS = ['placeholder','title','aria-label','aria-description'];
 let uiLanguage = localStorage.getItem('grimoire:language') === 'ar' ? 'ar' : 'en';
 function translateUiText(value) {
   const clean = value.trim();
   if (UI_AR[clean]) return value.replace(clean, UI_AR[clean]);
+  if (/\b(?:mana|energy)\b/i.test(clean)) return value.replace(/\bmana\b/gi, UI_AR.Mana).replace(/\benergy\b/gi, UI_AR.Energy);
   const invite = clean.match(/^Invite code:\s*(.*)$/i);
   if (invite) return value.replace(clean, 'رمز الدعوة: ' + invite[1]);
   const chapter = clean.match(/^Chapter (\d+)$/i);
@@ -1300,7 +1323,7 @@ function iconAuto(name, type) {
 const iconOf = e => (ICON_SVG[e.icon] ? e.icon : iconAuto(e.name, e.type));
 
 /* ---------- character ---------- */
-const DEF = () => ({ name: '', avatar: '', level: 1, initiative: 0, hp: { cur: 10, max: 10 }, temp: 0, mana: { cur: 10, max: 10 }, tempArmor: 0, ac: 10, worn: '', ds: { s: 0, f: 0 }, st: [], theme: null, equipment: [], attack: [], utility: [] });
+const DEF = () => ({ name: '', avatar: '', level: 1, initiative: 0, resourceType: 'mana', hp: { cur: 10, max: 10 }, temp: 0, mana: { cur: 10, max: 10 }, tempArmor: 0, ac: 10, worn: '', ds: { s: 0, f: 0 }, st: [], theme: null, equipment: [], attack: [], utility: [] });
 const vit = (v, d) => { const max = clamp(toInt(v && v.max, d), 1, 9999); return { max, cur: clamp(toInt(v && v.cur, max), 0, max) }; };
 const EQT = ['weapon', 'potion', 'wearable', 'pocket'];
 const EQ_LABEL = { weapon: 'Weapon', potion: 'Potion', wearable: 'Wearable', pocket: 'Pocket item' };
@@ -1429,6 +1452,7 @@ function norm(d) {
   const n = DEF();
   n.name = str(d.name, 60); n.avatar = okAid(d.avatar) ? d.avatar : ''; n.level = clamp(toInt(d.level, 1), 1, 99);
   n.initiative = clamp(toInt(d.initiative, 0), 0, 99);
+  n.resourceType = d.resourceType === 'energy' ? 'energy' : 'mana';
   n.hp = vit(d.hp, 10); n.mana = vit(d.mana, 10);
   const tempArmor = d.tempArmor && typeof d.tempArmor === 'object' ? d.tempArmor.cur : d.tempArmor;
   n.tempArmor = clamp(toInt(tempArmor, 0), 0, 9999);
@@ -1445,21 +1469,40 @@ const charSaver = new Saver('sheet/character', () => C, 500);
 const save = () => charSaver.touch();
 
 const CIRC = 2 * Math.PI * 68;
-const STATE = { hp: ['Down', 'Bloodied', 'Healthy'], mana: ['Drained', 'Low', 'Charged'] };
+const STATE = { hp: ['Down', 'Bloodied', 'Healthy'], mana: ['Drained', 'Low', 'Charged'], energy: ['Depleted', 'Low', 'Charged'] };
 const el = {
   name: $('#name'), mono: $('#mono'), monoL: $('#mono-l'), monoImg: $('#mono-img'), avBox: $('#avatar'), avX: $('#av-x'), avEdit: $('#av-edit'), avFile: $('#av-file'), lvl: $('#lvl'), ac: $('#ac'), worn: $('#worn'),
   eqList: $('#eq-list'), eqEmpty: $('#eq-empty'), eqCount: $('#eq-count')
 };
 const lists = { attack: $('#attack-list'), utility: $('#utility-list') };
 
+function resourceName() { return C.resourceType === 'energy' ? 'Energy' : 'Mana'; }
+function resourceLower() { return C.resourceType === 'energy' ? 'energy' : 'mana'; }
+function paintResourceMode() {
+  const energy = C.resourceType === 'energy', name = resourceName(), lower = resourceLower();
+  $('#resource-title').textContent = name;
+  $('#resource-toggle').textContent = energy ? 'Use Mana' : 'Use Energy';
+  $('#resource-toggle').title = 'Switch to ' + (energy ? 'Mana' : 'Energy');
+  $('#resource-toggle').setAttribute('aria-label', $('#resource-toggle').title);
+  $('#resource-glyph').dataset.shape = energy ? 'lightning' : 'bottle';
+  $('#resource-glyph').classList.toggle('resource-energy', energy);
+  const bolt = energy ? 'M94 8 40 83h33l-7 69 54-91H87z' : 'M59 14h42v28l-8 10v13c0 8 29 26 29 49v15c0 11-9 20-20 20H58c-11 0-20-9-20-20v-15c0-23 29-41 29-49V52l-8-10z';
+  $('#resource-glyph-clip-path').setAttribute('d', bolt); $('#resource-glyph-back').setAttribute('d', bolt); $('#resource-glyph-outline').setAttribute('d', bolt);
+  $('#mana-cur').setAttribute('aria-label', 'Current ' + lower); $('#mana-max').setAttribute('aria-label', 'Maximum ' + lower);
+  $('#resource-nudge').setAttribute('aria-label', 'Adjust ' + lower);
+  $('#resource-toggle').dataset.mode = C.resourceType;
+  $$('#combat [data-n="mana"]').forEach(b => b.setAttribute('aria-label', (Number(b.dataset.d) < 0 ? 'Spend ' + -Number(b.dataset.d) : 'Restore ' + b.dataset.d) + ' ' + lower));
+  $$('.sk-cost').forEach(input => input.setAttribute('aria-label', name + ' cost'));
+  $$('.sk-resource-label').forEach(label => { label.textContent = name; });
+  $('#rest').title = 'Restore hit points, ' + lower + ' and every skill to full. Clears temp HP and death saves.';
+}
 function vital(k) {
-  const v = C[k], arc = $('#' + k + '-arc'), st = $('#' + k + '-state');
+  const v = C[k], fill = $('#' + k + '-fill'), st = $('#' + k + '-state');
   setVal($('#' + k + '-cur'), v.cur); setVal($('#' + k + '-max'), v.max);
   const r = clamp(v.cur / v.max, 0, 1);
-  arc.style.strokeDashoffset = String(CIRC * (1 - r));
-  arc.style.opacity = v.cur > 0 ? '1' : '0';
+  fill.setAttribute('y', String(160 * (1 - r))); fill.setAttribute('height', String(160 * r));
   const i = v.cur <= 0 ? 0 : (r <= 0.5 ? 1 : 2);
-  st.textContent = STATE[k][i]; st.dataset.s = i === 0 ? 'zero' : i === 1 ? 'warn' : 'ok';
+  st.textContent = k === 'mana' && C.resourceType === 'energy' ? STATE.energy[i] : STATE[k][i]; st.dataset.s = i === 0 ? 'zero' : i === 1 ? 'warn' : 'ok';
   if (k === 'hp') {
     const missing = 1 - r;
     const wound = missing <= 0.22 ? 0 : Math.min(0.68, Math.pow((missing - 0.22) / 0.78, 1.2) * 0.68);
@@ -1564,7 +1607,7 @@ function mkSkill(kind) {
     const name = h('input', { class: 'ghost sk-name', type: 'text', placeholder: attack ? 'Attack name' : 'Skill name', 'aria-label': 'Skill name', maxlength: 80, dir: 'auto', autocomplete: 'off' });
     const accent = h('input', { type: 'color', class: 'accent-pick', value: attack ? '#e8795e' : '#48b8a0', title: 'Choose skill accent color', 'aria-label': 'Skill accent color' });
     const rm = h('button', { class: 'rm', type: 'button', 'aria-label': 'Remove skill', title: 'Remove skill' }, '×');
-    const cost = h('input', { class: 'sk-cost', type: 'number', min: 0, max: 9999, inputmode: 'numeric', 'aria-label': 'Mana cost' });
+    const cost = h('input', { class: 'sk-cost', type: 'number', min: 0, max: 9999, inputmode: 'numeric', 'aria-label': resourceName() + ' cost' });
     const val = h('input', { type: 'text', placeholder: attack ? 'e.g. 2d6 fire' : 'e.g. 10 min, 30 ft', 'aria-label': attack ? 'Damage' : 'Effect', maxlength: 80, dir: 'auto', autocomplete: 'off' });
     const range = attack ? textIn('Range', '60 ft', 40) : null;
     const rf = range ? fld('Range', range) : null;
@@ -1581,7 +1624,7 @@ function mkSkill(kind) {
     const rcWrap = h('span', { class: 'rc-w' }, ' per ', rc, ' rest');
     li.append(
       h('div', { class: 'sk-top' }, name, accent, rm),
-      h('div', { class: 'sk-row' + (attack ? ' dmg-row' : '') }, fld('Mana', cost), fld(attack ? 'Damage' : 'Effect', val, true), rf),
+      h('div', { class: 'sk-row' + (attack ? ' dmg-row' : '') }, (() => { const resource = fld(resourceName(), cost); resource.firstElementChild.classList.add('sk-resource-label'); return resource; })(), fld(attack ? 'Damage' : 'Effect', val, true), rf),
       h('div', { class: 'sk-row' }, fld('D20 Bonus', bonus), h('div', { class: 'fld grow' }, h('span', {}, 'Uses', rcWrap), h('div', { class: 'uses' }, left, slash, max, unl, inf))),
       desc,
       h('div', { class: 'sk-foot' }, castBtn)
@@ -1608,7 +1651,7 @@ function mkSkill(kind) {
     castBtn.addEventListener('click', () => {
       const x = it(); if (!x) return;
       if (!x.inf && x.left <= 0) { flash(castBtn, 'No uses left'); return; }
-      if (C.mana.cur < x.cost) { flash(castBtn, 'Low mana'); return; }
+      if (C.mana.cur < x.cost) { flash(castBtn, 'Low ' + resourceLower()); return; }
       C.mana.cur -= x.cost;
       if (!x.inf) x.left -= 1;
       paint(); save();
@@ -1634,7 +1677,7 @@ function patchSkill(li, it) {
   f.left.setAttribute('aria-label', 'Uses left before a ' + it.rc + ' rest'); f.max.setAttribute('aria-label', 'Uses per ' + it.rc + ' rest');
   const noMana = C.mana.cur < it.cost, spent = !it.inf && it.left <= 0;
   f.castBtn.classList.toggle('low', noMana || spent);
-  f.castBtn.setAttribute('aria-label', 'Use ' + (it.name || 'skill') + ', costs ' + it.cost + ' mana' + (it.inf ? '' : ', ' + it.left + ' of ' + it.max + ' uses left') + (noMana ? ', not enough mana' : '') + (spent ? ', no uses left' : ''));
+  f.castBtn.setAttribute('aria-label', 'Use ' + (it.name || 'skill') + ', costs ' + it.cost + ' ' + resourceLower() + (it.inf ? '' : ', ' + it.left + ' of ' + it.max + ' uses left') + (noMana ? ', not enough ' + resourceLower() : '') + (spent ? ', no uses left' : ''));
 }
 const makers = { attack: mkSkill('attack'), utility: mkSkill('utility') };
 
@@ -1694,7 +1737,7 @@ function paint() {
   el.lvl.textContent = C.level;
   setVal($('#initiative'), C.initiative || '');
   $('#initiative-order').textContent = C.initiative ? ordinal(C.initiative) : 'Set order';
-  vital('hp'); vital('mana');
+  paintResourceMode(); vital('hp'); vital('mana');
   setVal(el.ac, C.ac); setVal(el.worn, C.worn);
   syncKeyed(el.eqList, C.equipment, e => e.id, mkEq, patchEq);
   el.eqEmpty.hidden = C.equipment.length > 0;
@@ -1719,6 +1762,7 @@ el.ac.addEventListener('input', () => { const n = parseInt(el.ac.value, 10); if 
 el.ac.addEventListener('change', () => { el.ac.value = C.ac; });
 $('#lvl-dn').addEventListener('click', () => { C.level = clamp(C.level - 1, 1, 99); paint(); save(); });
 $('#lvl-up').addEventListener('click', () => { C.level = clamp(C.level + 1, 1, 99); paint(); save(); });
+$('#resource-toggle').addEventListener('click', () => { C.resourceType = C.resourceType === 'energy' ? 'mana' : 'energy'; paint(); save(); });
 $('#rest').addEventListener('click', () => {
   C.hp.cur = C.hp.max; C.mana.cur = C.mana.max; C.temp = 0; C.tempArmor = 0; C.ds = { s: 0, f: 0 };
   ['attack', 'utility'].forEach(k => C[k].forEach(s => { s.left = s.max; }));
@@ -2661,7 +2705,7 @@ async function collectImages(progress) {
 }
 
 const SNAP_CSS = `
-:root{color-scheme:dark;--bg:#0d1115;--panel:#131a20;--raise:#1a232b;--line:#2b3641;--hair:#202a33;--text:#ece6d6;--muted:#a0abb1;--faint:#7f8b92;--brass:#d2a94f;--brass-d:#8d7336;--hp:#e0594f;--mana:#4f9bec;--pot:#79c660;--steel:#aebbc8;--atk:#e8795e;--util:#48b8a0;--ok:#6dbb7c;--glow:210,169,79;--raise2:#1f2a33;--mono:#212d37;--vig:0;--display:'Grenze','Amiri','Iowan Old Style',Georgia,serif;--body:'Alegreya Sans','Amiri','Segoe UI',system-ui,sans-serif;--prose:'Alegreya','Amiri',Georgia,serif}
+:root{color-scheme:dark;--bg:#0d1115;--panel:#131a20;--raise:#1a232b;--line:#2b3641;--hair:#202a33;--text:#ece6d6;--muted:#a0abb1;--faint:#7f8b92;--brass:#d2a94f;--brass-d:#8d7336;--hp:#e0594f;--mana:#4f9bec;--pot:#79c660;--steel:#aebbc8;--atk:#e8795e;--util:#48b8a0;--ok:#6dbb7c;--warn:#e0b04a;--glow:210,169,79;--raise2:#1f2a33;--mono:#212d37;--vig:0;--display:'Grenze','Amiri','Iowan Old Style',Georgia,serif;--body:'Alegreya Sans','Amiri','Segoe UI',system-ui,sans-serif;--prose:'Alegreya','Amiri',Georgia,serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);background-image:radial-gradient(1100px 420px at 50% -80px,rgba(var(--glow),.09),transparent 70%);background-repeat:no-repeat;color:var(--text);font:400 17px/1.45 var(--body);-webkit-font-smoothing:antialiased}
@@ -2699,6 +2743,7 @@ h3{font:700 12px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;col
 .ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring-in b{font:600 42px/1 var(--display)}
 .ring-in span{color:var(--faint);font-size:15px}
+.glyph svg{transform:none!important;overflow:visible}.glyph-back{fill:color-mix(in srgb,var(--c) 14%,var(--panel));stroke:var(--c);stroke-width:2}.glyph-fill{fill:var(--c);opacity:.82}.glyph-outline{fill:none;stroke:var(--c);stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 34%,transparent))}
 .shield{width:130px;height:150px;display:grid;place-items:center;background:linear-gradient(160deg,#d3dce5,#6c7a88);clip-path:polygon(50% 0,100% 10%,100% 50%,50% 100%,0 50%,0 10%)}
 .shield div{width:calc(100% - 8px);height:calc(100% - 8px);display:grid;place-items:center;padding-bottom:14px;background:radial-gradient(circle at 50% 28%,#26323d,#151d24);clip-path:polygon(50% 0,100% 10%,100% 50%,50% 100%,0 50%,0 10%);font:600 42px/1 var(--display)}
 .worn{color:var(--muted);min-height:1.4em;text-align:center}
@@ -2753,9 +2798,11 @@ function snapshotHtml(imgs) {
       return u ? '<figure><img data-aid="' + esc(x.aid) + '" src="' + u + '" alt="' + esc(x.name || 'Photo ' + (i + 1)) + '"></figure>' : '<figure class="gone">Photo unavailable</figure>';
     }).join('') + '</div>';
   };
-  const ring = (cur, max, color, label) => {
+  const ring = (cur, max, color, label, shape, key) => {
     const r = clamp(cur / max, 0, 1);
-    return '<article class="vital panel" style="--c:' + color + '"><h3>' + label + '</h3><div class="ring"><svg viewBox="0 0 160 160" aria-hidden="true"><circle class="trk" cx="80" cy="80" r="68"/><circle class="arc" cx="80" cy="80" r="68" style="stroke-dashoffset:' + (CIRC * (1 - r)).toFixed(2) + ';opacity:' + (cur > 0 ? 1 : 0) + '"/></svg><div class="ring-in"><b>' + cur + '</b><span>of ' + max + '</span></div></div></article>';
+    const paths = { heart: 'M80 145C70 136 17 96 17 56C17 32 33 17 52 17C65 17 75 24 80 34C85 24 95 17 108 17C127 17 143 32 143 56C143 96 90 136 80 145Z', bottle: 'M59 14h42v28l-8 10v13c0 8 29 26 29 49v15c0 11-9 20-20 20H58c-11 0-20-9-20-20v-15c0-23 29-41 29-49V52l-8-10z', lightning: 'M94 8 40 83h33l-7 69 54-91H87z' };
+    const d = paths[shape];
+    return '<article class="vital panel" style="--c:' + color + '"><h3>' + label + '</h3><div class="ring glyph"><svg viewBox="0 0 160 160" aria-hidden="true"><defs><clipPath id="snap-' + key + '-clip"><path d="' + d + '"/></clipPath></defs><path class="glyph-back" d="' + d + '"/><rect class="glyph-fill" x="0" y="' + (160 * (1 - r)).toFixed(2) + '" width="160" height="' + (160 * r).toFixed(2) + '" clip-path="url(#snap-' + key + '-clip)"/><path class="glyph-outline" d="' + d + '"/></svg><div class="ring-in"><b>' + cur + '</b><span>of ' + max + '</span></div></div></article>';
   };
   const stat = (k, v) => '<span><i>' + k + '</i>' + v + '</span>';
   const eqHtml = e => {
@@ -2770,7 +2817,7 @@ function snapshotHtml(imgs) {
   };
   const skHtml = (k, color) => s => {
     const st = [];
-    if (s.cost) st.push(stat('Mana', s.cost));
+    if (s.cost) st.push(stat(C.resourceType === 'energy' ? 'Energy' : 'Mana', s.cost));
     if (s.val.trim()) st.push(stat(k === 'attack' ? 'Damage' : 'Effect', esc(s.val)));
     if (k === 'attack' && s.range.trim()) st.push(stat('Range', esc(s.range)));
     if (s.bonus) st.push(stat('Bonus', fmtBonus(s.bonus)));
@@ -2798,7 +2845,7 @@ function snapshotHtml(imgs) {
     + '<style>' + SNAP_CSS + themeCss + '</style></head><body>'
     + '<header class="top"><div class="brand"><i class="gem"></i><span>Grimoire</span></div><nav><a href="#character">Character</a><a href="#notes">Notes</a><a href="#story">Story</a></nav></header><main>'
     + '<section class="sec" id="character"><div class="hero panel"><div class="mono" aria-hidden="true">' + esc((name.charAt(0) || '?').toUpperCase()) + (avUrl ? '<img data-aid="' + esc(C.avatar) + '" src="' + avUrl + '" alt="">' : '') + '</div><div><span class="eyebrow">Character</span><h1 dir="auto">' + heroName + '</h1>' + ptag + '</div><div class="lvl"><span class="eyebrow">Level</span><b>' + C.level + '</b>' + (C.initiative ? '<span class="initiative-print">Initiative · ' + ordinal(C.initiative) + '</span>' : '') + '</div></div>'
-    + '<div class="vitals">' + ring(C.hp.cur, C.hp.max, 'var(--hp)', 'Hit points') + ring(C.mana.cur, C.mana.max, 'var(--mana)', 'Mana')
+    + '<div class="vitals">' + ring(C.hp.cur, C.hp.max, 'var(--hp)', 'Hit points', 'heart', 'hp') + ring(C.mana.cur, C.mana.max, C.resourceType === 'energy' ? 'var(--warn)' : 'var(--mana)', C.resourceType === 'energy' ? 'Energy' : 'Mana', C.resourceType === 'energy' ? 'lightning' : 'bottle', 'resource')
     + '<article class="vital panel" style="--c:var(--steel)"><h3>Armor</h3><div class="shield"><div>' + C.ac + '</div></div><p class="worn" dir="auto">' + esc(C.worn) + '</p></article></div>' + combatHtml
     + '<div class="cols">' + block('Equipment', 'var(--brass)', C.equipment.map(eqHtml), 'Nothing carried.')
     + '<div style="display:flex;flex-direction:column;gap:18px">' + block('Attack skills', 'var(--atk)', C.attack.map(skHtml('attack', 'var(--atk)')), 'No attack skills.') + block('Utility skills', 'var(--util)', C.utility.map(skHtml('utility', 'var(--util)')), 'No utility skills.') + '</div></div></section>'
@@ -3530,6 +3577,22 @@ html[dir="rtl"] .character-workspace{direction:rtl}
 html[dir="rtl"] .character-workspace-tab,html[dir="rtl"] .character-workspace-add{letter-spacing:0;text-transform:none}
 .character-actions{align-items:stretch}
 @media(max-width:760px){.character-split{display:none!important}#app.character-split-open #main{width:100%}.character-split-close{display:none}}
+</style>
+
+
+<style id="vital-glyph-css">
+.vital-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px}
+.vital-head h3{margin:0;letter-spacing:.12em}
+.resource-toggle{flex:none;max-width:58%;min-height:27px;padding:3px 8px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:14px;background:var(--raise);color:var(--c);cursor:pointer;font:700 11px/1.1 var(--body);letter-spacing:.02em;text-transform:none}
+.resource-toggle:hover{border-color:var(--c);background:var(--panel)}
+.resource-toggle:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.resource-energy{--c:var(--warn)!important}
+.glyph svg{transform:none!important;overflow:visible}
+.glyph-back{fill:color-mix(in srgb,var(--c) 13%,var(--panel));stroke:color-mix(in srgb,var(--c) 48%,var(--line));stroke-width:2}
+.glyph-fill{fill:var(--c);opacity:.84;transition:y .28s ease,height .28s ease}
+.glyph-outline{fill:none;stroke:var(--c);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 35%,transparent))}
+html[dir="rtl"] .vital-head h3{letter-spacing:0}
+html[dir="rtl"] .resource-toggle{letter-spacing:0}
 </style>
 
 </body>
