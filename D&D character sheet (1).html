@@ -18,6 +18,17 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);background-image:radial-gradient(1100px 420px at 50% -80px,rgba(var(--glow),.09),transparent 70%);background-repeat:no-repeat;color:var(--text);font:400 17px/1.45 var(--body);-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(ellipse at 14% 20%,rgba(var(--glow),.13),transparent 36%),radial-gradient(ellipse at 82% 80%,rgba(var(--glow2),.12),transparent 38%)}
 #hp-wound-overlay{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:var(--hp-wound,0);background:radial-gradient(ellipse at 50% 50%,transparent 34%,rgba(155,12,20,.25) 62%,rgba(205,18,28,.8) 118%),linear-gradient(90deg,rgba(190,15,24,.3),transparent 26%,transparent 74%,rgba(190,15,24,.3));mix-blend-mode:screen}
+#theme-cursor{--cursor-a:var(--brass);--cursor-b:#fff;position:fixed;left:0;top:0;z-index:70;width:38px;height:38px;display:grid;place-items:center;pointer-events:none;will-change:transform;color:var(--cursor-a);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--cursor-a) 65%,transparent))}
+#theme-cursor{opacity:0;transition:opacity .14s ease,scale .14s ease}#theme-cursor[data-visible]{opacity:1}#theme-cursor[data-hot]{scale:.84}#theme-cursor[data-pressed]{scale:.72}
+#theme-cursor::before{content:"";position:absolute;inset:4px;border:1px solid color-mix(in srgb,var(--cursor-a) 80%,transparent);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--cursor-a) 14%,transparent),transparent 70%);box-shadow:inset 0 0 10px color-mix(in srgb,var(--cursor-b) 24%,transparent)}
+.cursor-orbit{position:absolute;inset:0;border:1px solid transparent;border-top-color:var(--cursor-b);border-bottom-color:color-mix(in srgb,var(--cursor-a) 75%,transparent);border-radius:50%;opacity:.8}
+.orbit-a{transform:rotate(26deg) scaleX(.72)}.orbit-b{transform:rotate(-34deg) scaleX(.72);opacity:.58}
+.cursor-mark{position:relative;width:17px;height:17px;display:grid;place-items:center;color:var(--cursor-b);filter:drop-shadow(0 0 3px var(--cursor-a))}
+.cursor-mark svg{display:block;width:16px;height:16px;overflow:visible}.cursor-mark.secondary{position:absolute;right:0;bottom:0;width:13px;height:13px;color:var(--cursor-a)}.cursor-mark.secondary svg{width:12px;height:12px}
+html[data-cursor-motion] .orbit-a{animation:cursorOrbit 2.2s linear infinite}html[data-cursor-motion] .orbit-b{animation:cursorOrbit 3s linear infinite reverse}html[data-cursor-motion] .cursor-mark{animation:cursorBreathe 1.6s ease-in-out infinite alternate}
+@keyframes cursorOrbit{to{transform:rotate(386deg) scaleX(.72)}}@keyframes cursorBreathe{to{transform:scale(.82);filter:drop-shadow(0 0 6px var(--cursor-a))}}
+body.theme-cursor-on,body.theme-cursor-on *{cursor:none!important}body.theme-cursor-on input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),body.theme-cursor-on textarea,body.theme-cursor-on [contenteditable=true]{cursor:text!important}
+@media(pointer:coarse){#theme-cursor{display:none!important}body.theme-cursor-on,body.theme-cursor-on *{cursor:auto!important}}
 html[data-hp-wounded] #hp-wound-overlay{animation:hpPulse 2.7s ease-in-out infinite alternate}
 @keyframes hpPulse{from{opacity:calc(var(--hp-wound,0)*.58)}to{opacity:calc(var(--hp-wound,0)*1.15)}}
 html[data-theme] body::before,html[data-mix] body::before{opacity:1}
@@ -619,6 +630,7 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
 </div>
 
 <div id="hp-wound-overlay" aria-hidden="true"></div>
+<div id="theme-cursor" class="theme-cursor" aria-hidden="true" hidden><span class="cursor-orbit orbit-a"></span><span class="cursor-orbit orbit-b"></span><span class="cursor-mark" id="cursor-mark"></span><span class="cursor-mark secondary" id="cursor-mark-secondary"></span></div>
 
 <style>
 .shots{flex:none;display:flex;align-items:center;gap:8px;padding:10px 0 4px;overflow-x:auto}
@@ -2000,6 +2012,36 @@ window.addEventListener('resize', () => { clearTimeout(FX.rt); FX.rt = setTimeou
 
 let themeKey = '';
 const powerTag = $('#power-tag');
+const themeCursor = $('#theme-cursor'), cursorMark = $('#cursor-mark'), cursorMarkSecondary = $('#cursor-mark-secondary');
+const finePointer = window.matchMedia ? window.matchMedia('(pointer: fine)') : { matches: false };
+function updateThemeCursor(e, t) {
+  const active = !!e && finePointer.matches;
+  themeCursor.hidden = !active;
+  document.body.classList.toggle('theme-cursor-on', active);
+  delete document.documentElement.dataset.cursorMotion;
+  if (!active) { delete themeCursor.dataset.visible; return; }
+  const powers = e.effects || [e], palette = [...new Set(powers.flatMap(p => [p.a, ...(p.fxc || [])]))];
+  themeCursor.style.setProperty('--cursor-a', palette[0] || e.a || '#d2a94f');
+  themeCursor.style.setProperty('--cursor-b', palette[1] || palette[0] || '#fff');
+  cursorMark.innerHTML = pwIcon(powers[0].k);
+  cursorMarkSecondary.hidden = powers.length < 2;
+  if (powers.length > 1) cursorMarkSecondary.innerHTML = pwIcon(powers[1].k);
+  if (t && t.fx !== false) document.documentElement.dataset.cursorMotion = '';
+}
+function moveThemeCursor(ev) {
+  if (themeCursor.hidden) return;
+  const editable = ev.target.closest && ev.target.closest('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]');
+  if (editable) { delete themeCursor.dataset.visible; return; }
+  themeCursor.style.transform = 'translate3d(' + ev.clientX + 'px,' + ev.clientY + 'px,0) translate(-50%,-50%)';
+  themeCursor.dataset.visible = '';
+  const hot = ev.target.closest && ev.target.closest('button,a,[role=button],select,.tile,.cast');
+  if (hot) themeCursor.dataset.hot = ''; else delete themeCursor.dataset.hot;
+}
+document.addEventListener('pointermove', moveThemeCursor, { passive: true });
+document.addEventListener('pointerdown', () => { if (!themeCursor.hidden) themeCursor.dataset.pressed = ''; }, { passive: true });
+document.addEventListener('pointerup', () => delete themeCursor.dataset.pressed, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => delete themeCursor.dataset.visible);
+if (finePointer.addEventListener) finePointer.addEventListener('change', () => updateThemeCursor(themeEntry(C.theme), C.theme));
 function paintPowerTag(e) {
   powerTag.hidden = !e;
   if (!e) return;
@@ -2013,6 +2055,7 @@ function applyTheme(t) {
   if (key === themeKey) return;
   themeKey = key;
   const root = document.documentElement, e = themeEntry(t);
+  updateThemeCursor(e, t);
   THEME_VARS.forEach(v => root.style.removeProperty(v));
   if (!e) { delete root.dataset.theme; delete root.dataset.themes; delete root.dataset.mix; root.removeAttribute('data-vig'); ACC = '#d2a94f'; fxStop(); paintPowerTag(null); return; }
   Object.entries(themeVars(e)).forEach(([k, v]) => root.style.setProperty(k, v));
