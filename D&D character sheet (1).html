@@ -25,9 +25,36 @@ html[data-mix] body::before{background-image:radial-gradient(ellipse at 14% 24%,
 button,input,textarea,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+#intro-book-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#27303a 0,#11171d 54%,#070a0d 100%);opacity:1}
+#intro-book-screen.is-leaving{opacity:0;transition:opacity .52s ease;pointer-events:none}
+.intro-skip{position:absolute;top:18px;right:20px;z-index:2;height:34px;padding:0 13px;border:1px solid rgba(210,169,79,.38);border-radius:4px;background:rgba(13,17,21,.6);color:#e9dfc7;cursor:pointer;font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase}
+.intro-stage{width:min(76vw,480px);aspect-ratio:1.48;perspective:1200px;filter:drop-shadow(0 32px 38px rgba(0,0,0,.55))}
+.intro-book{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:bookRiseAndDive 2.85s cubic-bezier(.2,.72,.18,1) both}
+.intro-pages{position:absolute;inset:5% 1%;display:grid;grid-template-columns:1fr 1fr;padding:4% 3%;border:1px solid #9a7940;border-radius:4px;background:#d8caa6;box-shadow:inset 0 0 20px rgba(52,34,17,.22)}
+.intro-page{position:relative;overflow:hidden;background:repeating-linear-gradient(to bottom,transparent 0 13px,rgba(73,60,40,.15) 14px,transparent 15px)}
+.intro-page:first-child{border-right:1px solid rgba(67,49,25,.35);box-shadow:inset -9px 0 14px -12px #241b10}
+.intro-page:last-child{box-shadow:inset 9px 0 14px -12px #241b10}
+.intro-page::after{content:"✦";position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);color:#8c6b36;font:400 clamp(42px,9vw,76px)/1 var(--display);text-shadow:0 1px #f7edcf}
+.intro-cover{position:absolute;inset:0;z-index:1;transform-origin:left center;transform-style:preserve-3d;animation:bookOpen 1.04s .62s cubic-bezier(.2,.75,.18,1) forwards}
+.intro-cover-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:2px solid #bd9650;border-radius:5px;background:radial-gradient(ellipse at 50% 38%,#49371f,#211a13 72%);backface-visibility:hidden;box-shadow:inset 0 0 0 7px #241b12,inset 0 0 0 9px #9a7437,inset 0 0 28px rgba(0,0,0,.5)}
+.intro-cover-face::before,.intro-cover-face::after{content:"";position:absolute;inset:15px;border:1px solid rgba(208,170,96,.58);border-radius:3px;pointer-events:none}
+.intro-cover-face::after{inset:22px;border-color:rgba(208,170,96,.22)}
+.intro-cover-back{transform:rotateY(180deg);background:linear-gradient(135deg,#33281b,#16120e)}
+.intro-gem{width:22px;height:22px;border:2px solid #e2bd70;transform:rotate(45deg);box-shadow:0 0 20px rgba(226,189,112,.48)}
+.intro-title{color:#f0d99e;font:600 clamp(26px,6vw,43px)/1 var(--display);letter-spacing:.1em;text-shadow:0 2px 12px rgba(0,0,0,.75)}
+.intro-subtitle{color:#c4ad7a;font:700 10px/1 var(--body);letter-spacing:.28em;text-transform:uppercase}
+.intro-spine{position:absolute;z-index:2;left:-2.4%;top:0;bottom:0;width:5%;border:1px solid #a7813f;border-radius:4px;background:linear-gradient(90deg,#1a140e,#594225 45%,#261b10);box-shadow:inset 0 0 8px rgba(0,0,0,.8);transform:translateZ(2px)}
+@keyframes bookOpen{to{transform:rotateY(-155deg)}}
+@keyframes bookRiseAndDive{0%{opacity:0;transform:translateY(34px) scale(.58) rotateX(12deg)}12%{opacity:1;transform:translateY(0) scale(.88) rotateX(4deg)}49%{opacity:1;transform:translateY(0) scale(1) rotateX(0)}65%{opacity:1;transform:translateY(-3px) scale(1.03) rotateX(-2deg)}100%{opacity:0;transform:translateZ(320px) scale(12) rotateX(-5deg)}}
+@media(max-width:540px){.intro-stage{width:min(82vw,400px)}.intro-skip{top:12px;right:12px}}
+@media(prefers-reduced-motion:reduce){#intro-book-screen{display:none!important}}
 </style>
 </head>
 <body>
+<div id="intro-book-screen" aria-label="Opening the character sheet">
+  <button class="intro-skip" id="intro-skip" type="button">Skip</button>
+  <div class="intro-stage" aria-hidden="true"><div class="intro-book"><div class="intro-pages"><div class="intro-page"></div><div class="intro-page"></div></div><div class="intro-cover"><div class="intro-cover-face"><i class="intro-gem"></i><strong class="intro-title">Grimoire</strong><span class="intro-subtitle">Character chronicle</span></div><div class="intro-cover-face intro-cover-back"></div></div><i class="intro-spine"></i></div></div>
+</div>
 <div id="app">
 
 <style>
@@ -3249,6 +3276,23 @@ $('.tabs').addEventListener('keydown', e => {
 addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
 /* ---------- boot ---------- */
+const introScreen = $('#intro-book-screen'), introBook = $('.intro-book', introScreen);
+let introFinished = false, introFallback = 0;
+function finishIntro(skip) {
+  if (introFinished) return;
+  introFinished = true; clearTimeout(introFallback);
+  const done = () => {
+    introScreen.hidden = true;
+    appEl.inert = !!$('.modal:not([hidden])');
+    if (!appEl.inert) $('#tab-character').focus({ preventScroll: true });
+  };
+  if (skip) { done(); return; }
+  introScreen.classList.add('is-leaving'); setTimeout(done, 540);
+}
+$('#intro-skip').addEventListener('click', () => finishIntro(true));
+introBook.addEventListener('animationend', e => { if (e.target === introBook && e.animationName === 'bookRiseAndDive') finishIntro(false); });
+if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) finishIntro(true);
+else { appEl.inert = true; introFallback = setTimeout(() => finishIntro(false), 3600); }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ tab, n: notes.selected(), s: story.selected() }));
 async function start(d) {
