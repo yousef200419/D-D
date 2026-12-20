@@ -17,6 +17,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);background-image:radial-gradient(1100px 420px at 50% -80px,rgba(var(--glow),.09),transparent 70%);background-repeat:no-repeat;color:var(--text);font:400 17px/1.45 var(--body);-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(ellipse at 14% 20%,rgba(var(--glow),.13),transparent 36%),radial-gradient(ellipse at 82% 80%,rgba(var(--glow2),.12),transparent 38%)}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:var(--hp-wound,0);transition:opacity .45s ease;background:radial-gradient(ellipse at 50% 50%,transparent 42%,rgba(155,20,25,.18) 68%,rgba(190,25,30,.62) 125%),linear-gradient(90deg,rgba(180,25,30,.18),transparent 24%,transparent 76%,rgba(180,25,30,.18));mix-blend-mode:screen}
 html[data-theme] body::before,html[data-mix] body::before{opacity:1}
 html[data-mix] body::before{background-image:radial-gradient(ellipse at 14% 24%,rgba(var(--glow),.16),transparent 38%),radial-gradient(ellipse at 86% 76%,rgba(var(--glow2),.16),transparent 38%),radial-gradient(ellipse at 52% 52%,rgba(var(--glow3),.08),transparent 42%),repeating-linear-gradient(130deg,transparent 0 90px,rgba(var(--glow2),.022) 91px 92px,transparent 93px 180px)}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -1372,6 +1373,11 @@ function vital(k) {
   arc.style.opacity = v.cur > 0 ? '1' : '0';
   const i = v.cur <= 0 ? 0 : (r <= 0.5 ? 1 : 2);
   st.textContent = STATE[k][i]; st.dataset.s = i === 0 ? 'zero' : i === 1 ? 'warn' : 'ok';
+  if (k === 'hp') {
+    const missing = 1 - r;
+    const wound = missing <= 0.3 ? 0 : Math.min(0.48, Math.pow((missing - 0.3) / 0.7, 1.35) * 0.48);
+    document.documentElement.style.setProperty('--hp-wound', wound.toFixed(3));
+  }
 }
 
 const fld = (label, input, grow) => h('label', { class: 'fld' + (grow ? ' grow' : '') }, h('span', {}, label), input);
@@ -1406,7 +1412,7 @@ function mkEq() {
   ICON_KEYS.forEach(k => { const b = h('button', { class: 'ico-opt', type: 'button', 'data-k': k, title: ICON_LABEL[k], 'aria-label': ICON_LABEL[k] }); b.innerHTML = svgIcon(k); icp.append(b); });
   const note = h('textarea', { class: 'sk-desc', rows: 2, placeholder: 'Details (optional)', 'aria-label': 'Item details', maxlength: 600, dir: 'auto' });
   const wf = h('div', { class: 'eqi-fields' }, fld('Damage', dmg, true), fld('D20 Bonus', bw), fld('Range', range, true));
-  const pf = h('div', { class: 'eqi-fields' }, fld('Roll', roll, true), fld('D20 Bonus', bp));
+  const pf = h('div', { class: 'eqi-fields' }, fld('Roll', roll, true), fld('Bonus', bp));
   li.append(
     h('div', { class: 'eqi-top' }, ico, name, h('label', { class: 'qty' }, h('span', { 'aria-hidden': 'true' }, '×'), qty), accent, rm),
     icp,
