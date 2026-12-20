@@ -17,13 +17,14 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);background-image:radial-gradient(1100px 420px at 50% -80px,rgba(var(--glow),.09),transparent 70%);background-repeat:no-repeat;color:var(--text);font:400 17px/1.45 var(--body);-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(ellipse at 14% 20%,rgba(var(--glow),.13),transparent 36%),radial-gradient(ellipse at 82% 80%,rgba(var(--glow2),.12),transparent 38%)}
-body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:var(--hp-wound,0);transition:opacity .45s ease;background:radial-gradient(ellipse at 50% 50%,transparent 42%,rgba(155,20,25,.18) 68%,rgba(190,25,30,.62) 125%),linear-gradient(90deg,rgba(180,25,30,.18),transparent 24%,transparent 76%,rgba(180,25,30,.18));mix-blend-mode:screen}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:var(--hp-wound,0);background:radial-gradient(ellipse at 50% 50%,transparent 34%,rgba(155,12,20,.25) 62%,rgba(205,18,28,.8) 118%),linear-gradient(90deg,rgba(190,15,24,.3),transparent 26%,transparent 74%,rgba(190,15,24,.3));mix-blend-mode:screen}
+html[data-hp-wounded] body::after{animation:hpPulse 2.7s ease-in-out infinite alternate}
+@keyframes hpPulse{from{opacity:calc(var(--hp-wound,0)*.58)}to{opacity:calc(var(--hp-wound,0)*1.15)}}
 html[data-theme] body::before,html[data-mix] body::before{opacity:1}
 html[data-mix] body::before{background-image:radial-gradient(ellipse at 14% 24%,rgba(var(--glow),.16),transparent 38%),radial-gradient(ellipse at 86% 76%,rgba(var(--glow2),.16),transparent 38%),radial-gradient(ellipse at 52% 52%,rgba(var(--glow3),.08),transparent 42%),repeating-linear-gradient(130deg,transparent 0 90px,rgba(var(--glow2),.022) 91px 92px,transparent 93px 180px)}
 button,input,textarea,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1375,8 +1376,10 @@ function vital(k) {
   st.textContent = STATE[k][i]; st.dataset.s = i === 0 ? 'zero' : i === 1 ? 'warn' : 'ok';
   if (k === 'hp') {
     const missing = 1 - r;
-    const wound = missing <= 0.3 ? 0 : Math.min(0.48, Math.pow((missing - 0.3) / 0.7, 1.35) * 0.48);
+    const wound = missing <= 0.22 ? 0 : Math.min(0.68, Math.pow((missing - 0.22) / 0.78, 1.2) * 0.68);
     document.documentElement.style.setProperty('--hp-wound', wound.toFixed(3));
+    if (wound > 0) document.documentElement.dataset.hpWounded = '';
+    else delete document.documentElement.dataset.hpWounded;
   }
 }
 
@@ -1762,8 +1765,7 @@ $('#srest').addEventListener('click', () => {
 
 /* ---------- living theme: colors, tag, soft moving effects ---------- */
 let ACC = '#d2a94f';
-const FX = { cv: $('#fx'), g: null, w: 0, h: 0, list: [], kind: '', effects: [], cols: [[255, 255, 255]], raf: 0, last: 0, t: 0, q: 1, slow: 0, ev: null, next: 0, spr: new Map(), gaveUp: false, rt: 0 };
-const REDUCED = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const FX = { cv: $('#fx'), g: null, w: 0, h: 0, list: [], kind: '', effects: [], cols: [[255, 255, 255]], raf: 0, last: 0, t: 0, q: 1, slow: 0, ev: null, next: 0, spr: new Map(), rt: 0 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a < 0 ? 0 : a > 1 ? 1 : a).toFixed(3) + ')';
 const fxc = (p, k) => { const cols = p && p.cols || FX.cols, n = cols.length, i = k === undefined ? p.ci : k; return cols[((i % n) + n) % n]; };
@@ -1957,8 +1959,7 @@ function fxFrame(now) {
   FX.slow = gap > 52 && gap < 400 ? FX.slow + 1 : Math.max(0, FX.slow - 1);
   if (FX.slow > 30) {
     FX.slow = 0;
-    if (FX.q > 0.4) { FX.q *= 0.6; fxFit(); }
-    else { FX.gaveUp = true; fxStop(); toast('Moving effects paused because the page was running slowly. The colors stay.'); return; }
+    FX.q = Math.max(0.4, FX.q * 0.75); fxFit();
   }
   const dt = Math.min(gap, 100) / 1000;
   FX.t += dt; fxDraw(dt);
@@ -1971,7 +1972,7 @@ function fxStop() {
 }
 function fxSet(e, on) {
   const effects = [];
-  if (on && !REDUCED.matches && !FX.gaveUp) (e.effects || [e]).filter(x => own(FXT, x.fx)).forEach(x => {
+  if (on) (e.effects || [e]).filter(x => own(FXT, x.fx)).forEach(x => {
     const same = effects.find(y => y.fx === x.fx), cols = x.fxc.map(hex2rgb);
     if (same) same.cols.push(...cols); else effects.push({ fx: x.fx, cols });
   });
@@ -1983,7 +1984,6 @@ function fxSet(e, on) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(FX.raf); FX.raf = 0; } else fxStart(); });
 window.addEventListener('resize', () => { clearTimeout(FX.rt); FX.rt = setTimeout(() => { if (FX.kind) { fxResize(); fxFit(); } }, 150); });
-if (REDUCED.addEventListener) REDUCED.addEventListener('change', () => { themeKey = '#'; applyTheme(C.theme); paintThemeDlg(); });
 
 let themeKey = '';
 const powerTag = $('#power-tag');
@@ -2032,11 +2032,11 @@ function paintThemeDlg() {
   });
   $('#pw-custom').hidden = !selected.includes('custom');
   if (t && t.c) { setVal($('#pwc-n'), t.c.n); setVal($('#pwc-c'), t.c.col); $('#pwc-fx').value = t.c.fx; }
-  fxOn.checked = !t || t.fx !== false; fxOn.disabled = !t || REDUCED.matches;
-  fxNote.textContent = REDUCED.matches ? 'Your device is set to reduce motion, so moving effects stay off.' : FX.gaveUp ? 'Effects were paused because the page was running slowly.' : FX_NOTE;
+  fxOn.checked = !t || t.fx !== false; fxOn.disabled = !t;
+  fxNote.textContent = FX_NOTE;
   $('#theme-off').disabled = !t;
 }
-function setTheme(t) { C.theme = t; FX.gaveUp = false; applyTheme(C.theme); paintThemeDlg(); save(); }
+function setTheme(t) { C.theme = t; applyTheme(C.theme); paintThemeDlg(); save(); }
 function openTheme() { paintThemeDlg(); openOverlay(themeDlg, $('.pw[aria-pressed="true"]', pwGrid) || $('.pw', pwGrid)); }
 function closeTheme() { if (!themeDlg.hidden) closeOverlay(themeDlg); }
 pwGrid.addEventListener('click', e => {
@@ -2057,7 +2057,7 @@ function customEdit(fn) { if (!C.theme || !(C.theme.ps || [C.theme.p]).includes(
 $('#pwc-n').addEventListener('input', e => customEdit(c => { c.n = str(e.target.value, 24); }));
 $('#pwc-c').addEventListener('input', e => customEdit(c => { if (HEXRE.test(e.target.value)) c.col = e.target.value.toLowerCase(); }));
 $('#pwc-fx').addEventListener('change', e => customEdit(c => { c.fx = e.target.value; }));
-fxOn.addEventListener('change', () => { if (!C.theme) return; C.theme.fx = fxOn.checked; FX.gaveUp = false; applyTheme(C.theme); paintThemeDlg(); save(); });
+fxOn.addEventListener('change', () => { if (!C.theme) return; C.theme.fx = fxOn.checked; applyTheme(C.theme); paintThemeDlg(); save(); });
 $('#theme-off').addEventListener('click', () => setTheme(null));
 $('#theme-done').addEventListener('click', closeTheme);
 $('#theme-x').addEventListener('click', closeTheme);
