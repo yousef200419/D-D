@@ -763,6 +763,7 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
       <div class="online-account"><div><b id="online-name"></b><small id="online-handle"></small></div><div class="online-actions"><button class="btn" id="online-return" type="button" hidden>My sheet</button><button class="btn" id="online-logout" type="button">Sign out</button></div></div>
       <section class="online-block"><h3>Friend requests</h3><div class="online-inline"><input id="friend-handle" placeholder="Friend’s username" maxlength="24" aria-label="Friend username"><button class="btn" id="friend-send" type="button">Send request</button></div><div id="friend-list" class="online-list"></div></section>
       <section class="online-block"><h3>Campaign rooms</h3><div class="online-grid"><form id="room-create-form" class="online-inline"><input id="room-name" placeholder="New room name" maxlength="80" aria-label="New room name"><button class="btn" type="submit">Create room</button></form><form id="room-join-form" class="online-inline"><input id="room-code" placeholder="Invite code" maxlength="40" aria-label="Room invite code"><button class="btn" type="submit">Join room</button></form></div><div id="room-list" class="online-list"></div></section>
+      <section class="online-block"><h3>Room invitations</h3><div id="room-invite-list" class="online-list"></div></section>
     </section>
     <p class="online-msg" id="online-msg" role="status" aria-live="polite"></p>
     <p class="online-privacy">Your data stays private unless you join a room and choose what that room can see. The host can invite accepted friends; each member controls their own sharing level.</p>
@@ -3073,8 +3074,8 @@ function socialRow(main, sub, controls) {
 async function loadSocial() {
   if (!store.sb || !store.user) return;
   try {
-    const uid = store.user.id, fr = $('#friend-list'), rr = $('#room-list');
-    fr.replaceChildren(); rr.replaceChildren();
+    const uid = store.user.id, fr = $('#friend-list'), rr = $('#room-list'), ir = $('#room-invite-list');
+    fr.replaceChildren(); rr.replaceChildren(); ir.replaceChildren();
     const { data: requests, error: fe } = await store.sb.from('friend_requests').select('id,requester_id,receiver_id,status,created_at').or('requester_id.eq.' + uid + ',receiver_id.eq.' + uid).order('created_at', { ascending: false });
     if (fe) throw fe;
     const ids = [...new Set((requests || []).map(x => x.requester_id === uid ? x.receiver_id : x.requester_id))];
@@ -3130,7 +3131,7 @@ async function loadSocial() {
           kick.addEventListener('click', async () => {
             const name = p ? p.display_name : 'this player';
             if (!confirm('Remove ' + name + ' from “' + room.name + '”?')) return;
-            const { error } = await store.sb.rpc('kick_campaign_member', { p_room_id: room.id, p_member_id: member.user_id });
+            const { error } = await store.sb.rpc('kick_campaign_member', { p_member_id: member.user_id, p_room_id: room.id });
             if (error) onlineMessage(error.message, true); else { onlineMessage(name + ' was removed from the room.'); loadSocial(); }
           });
           actions.append(kick);
@@ -3138,8 +3139,8 @@ async function loadSocial() {
         group.append(socialRow((p ? p.display_name : 'Room member') + (member.role === 'host' ? ' · DM' : ''), p ? '@' + p.username : 'In this campaign room', actions));
       });
       if (m.role === 'host') {
-        const invite = h('form', { class: 'online-inline' }), inp = h('input', { placeholder: 'Friend username', maxlength: 24, 'aria-label': 'Friend username to invite' }), add = h('button', { class: 'btn', type: 'submit' }, 'Invite friend');
-        invite.append(inp, add); invite.addEventListener('submit', async e => { e.preventDefault(); const found = await store.sb.rpc('lookup_profile', { p_username: inp.value.trim() }); if (found.error || !found.data || !found.data[0]) { onlineMessage(found.error ? found.error.message : 'No player with that username.', true); return; } const r = await store.sb.rpc('invite_friend_to_room', { p_room_id: room.id, p_friend_id: found.data[0].user_id }); if (r.error) onlineMessage(r.error.message, true); else { onlineMessage('Friend added to the room.'); loadSocial(); } });
+        const invite = h('form', { class: 'online-inline' }), inp = h('input', { placeholder: 'Friend username', maxlength: 24, 'aria-label': 'Friend username to invite' }), add = h('button', { class: 'btn', type: 'submit' }, 'Send invite');
+        invite.append(inp, add); invite.addEventListener('submit', async e => { e.preventDefault(); const found = await store.sb.rpc('lookup_profile', { p_username: inp.value.trim() }); if (found.error || !found.data || !found.data[0]) { onlineMessage(found.error ? found.error.message : 'No player with that username.', true); return; } const r = await store.sb.rpc('invite_friend_to_room', { p_room_id: room.id, p_friend_id: found.data[0].user_id }); if (r.error) onlineMessage(r.error.message, true); else { inp.value = ''; onlineMessage('Room invitation sent. The player must accept it to join.'); loadSocial(); } });
         group.append(invite);
         const close = h('button', { class: 'btn', type: 'button' }, 'Close and delete room');
         close.addEventListener('click', async () => {
@@ -3152,6 +3153,23 @@ async function loadSocial() {
       rr.append(group);
     }
     if (!memberships || !memberships.length) rr.append(h('p', { class: 'online-privacy' }, 'No campaign rooms yet. Create one or join with an invite code.'));
+    const invitesResult = await store.sb.rpc('list_my_room_invites');
+    if (invitesResult.error) throw invitesResult.error;
+    (invitesResult.data || []).forEach(inv => {
+      const actions = h('div', { class: 'online-actions' });
+      const accept = h('button', { class: 'btn primary', type: 'button' }, 'Accept');
+      const reject = h('button', { class: 'btn', type: 'button' }, 'Reject');
+      const respond = async accepted => {
+        const { error } = await store.sb.rpc('respond_to_room_invite', { p_invite_id: inv.invite_id, p_accept: accepted });
+        if (error) onlineMessage(error.message, true);
+        else { onlineMessage(accepted ? 'You joined ' + inv.room_name + '.' : 'Room invitation rejected.'); loadSocial(); }
+      };
+      accept.addEventListener('click', () => respond(true));
+      reject.addEventListener('click', () => respond(false));
+      actions.append(accept, reject);
+      ir.append(socialRow(inv.room_name, 'Invited by ' + (inv.dm_name || 'Dungeon Master') + (inv.dm_username ? ' (@' + inv.dm_username + ')' : ''), actions));
+    });
+    if (!invitesResult.data || !invitesResult.data.length) ir.append(h('p', { class: 'online-privacy' }, 'No pending room invitations.'));
     if (store.viewOwner !== uid) online.intro.textContent = 'Viewing a shared profile. Use the account menu to return to your character.';
     $('#online-return').hidden = store.viewOwner === uid;
   } catch (e) { onlineMessage(e.message || 'Could not load friends and rooms.', true); }
