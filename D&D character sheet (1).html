@@ -451,11 +451,12 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
   .inf{flex:none;width:36px;height:35px;margin-left:auto;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--muted);cursor:pointer;font:500 22px/1 var(--body)}
   .inf:hover,.inf[aria-pressed="true"]{border-color:var(--c);color:var(--c)}
   .sk-desc{display:block;min-height:4.2em;resize:vertical;font:400 16px/1.4 var(--body);field-sizing:content;max-height:14em}
-  .sk-foot{display:flex;justify-content:flex-end}
-  .cast{height:32px;padding:0 16px;border:1px solid var(--c);border-radius:4px;background:transparent;color:var(--c);cursor:pointer;font:700 13px/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
-  .cast:hover{background:var(--c);color:#10151a}
-  .cast.low{border-color:var(--line);color:var(--faint)}
-  .cast.low:hover{background:transparent;color:var(--faint)}
+  .sk-foot{display:flex;justify-content:flex-end;gap:8px}
+  .cast{min-width:88px;height:34px;padding:0 14px;border:1px solid var(--c);border-radius:4px;background:transparent;color:var(--c);cursor:pointer;font:700 12px/1 var(--body);letter-spacing:.07em;text-transform:uppercase;transition:background .16s,color .16s,border-color .16s}
+  .cast.success:hover{background:var(--ok);border-color:var(--ok);color:#10151a}
+  .cast.failure{border-color:color-mix(in srgb,var(--hp) 62%,var(--line));color:#e58b83}
+  .cast.failure:hover{background:var(--hp);border-color:var(--hp);color:#fff}
+  .cast.low{border-color:var(--line);color:var(--faint);opacity:.55;cursor:not-allowed}
   @media (max-width:1180px){.skills{grid-template-columns:1fr}}
   @media (max-width:980px){.cols{grid-template-columns:1fr}}
   @media (max-width:700px){.wrap{padding:20px 14px 56px}}
@@ -1132,6 +1133,8 @@ Object.assign(UI_AR, {
   'Open characters':'\u0627\u0644\u0634\u062e\u0635\u064a\u0627\u062a \u0627\u0644\u0645\u0641\u062a\u0648\u062d\u0629',
   'Second character sheet':'\u0635\u0641\u062d\u0629 \u0634\u062e\u0635\u064a\u0629 \u062b\u0627\u0646\u064a\u0629',
   'Energy':'\u0627\u0644\u0637\u0627\u0642\u0629',
+  'Success':'\u0646\u062c\u0627\u062d',
+  'Failure':'\u0641\u0634\u0644',
   'Depleted':'\u0646\u0641\u062f\u062a',
   'Use Energy':'\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0637\u0627\u0642\u0629',
   'Use Mana':'\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0645\u0627\u0646\u0627',
@@ -1610,7 +1613,8 @@ function mkSkill(kind) {
     const rf = range ? fld('Range', range) : null;
     if (rf) rf.classList.add('rng');
     const desc = h('textarea', { class: 'sk-desc', rows: 3, placeholder: 'What it does…', 'aria-label': 'Skill description', maxlength: 600, dir: 'auto' });
-    const castBtn = h('button', { class: 'cast', type: 'button' }, 'Use');
+    const successBtn = h('button', { class: 'cast success', type: 'button' }, 'Success');
+    const failureBtn = h('button', { class: 'cast failure', type: 'button' }, 'Failure');
     const bonus = mkBonusInput(() => { const x = it(); return x ? x.bonus : 0; }, n => { const x = it(); if (x) { x.bonus = n; save(); } }, 'sk-bonus');
     const left = h('input', { type: 'number', min: 0, max: 9999, inputmode: 'numeric', 'aria-label': 'Uses left before a long rest' });
     const max = h('input', { type: 'number', min: 1, max: 9999, inputmode: 'numeric', 'aria-label': 'Uses per long rest' });
@@ -1624,7 +1628,7 @@ function mkSkill(kind) {
       h('div', { class: 'sk-row' + (attack ? ' dmg-row' : '') }, (() => { const resource = fld(resourceName(), cost); resource.firstElementChild.classList.add('sk-resource-label'); return resource; })(), fld(attack ? 'Damage' : 'Effect', val, true), rf),
       h('div', { class: 'sk-row' }, fld('D20 Bonus', bonus), h('div', { class: 'fld grow' }, h('span', {}, 'Uses', rcWrap), h('div', { class: 'uses' }, left, slash, max, unl, inf))),
       desc,
-      h('div', { class: 'sk-foot' }, castBtn)
+      h('div', { class: 'sk-foot' }, successBtn, failureBtn)
     );
     name.addEventListener('input', () => { const x = it(); if (x) { x.name = name.value; save(); } });
     accent.addEventListener('input', () => { const x = it(); if (x) { x.color = accent.value.toLowerCase(); li.style.setProperty('--c', x.color); save(); } });
@@ -1645,16 +1649,19 @@ function mkSkill(kind) {
       if (!x.inf) { max.focus(); max.select(); }
     });
     rc.addEventListener('click', () => { const x = it(); if (!x) return; x.rc = x.rc === 'short' ? 'long' : 'short'; patchSkill(li, x); save(); });
-    castBtn.addEventListener('click', () => {
+    const resolveSkill = succeeded => {
       const x = it(); if (!x) return;
-      if (!x.inf && x.left <= 0) { flash(castBtn, 'No uses left'); return; }
-      if (C.mana.cur < x.cost) { flash(castBtn, 'Low ' + resourceLower()); return; }
+      const chosen = succeeded ? successBtn : failureBtn;
+      if (!x.inf && x.left <= 0) { flash(chosen, 'No uses left'); return; }
+      if (C.mana.cur < x.cost) { flash(chosen, 'Low ' + resourceLower()); return; }
       C.mana.cur -= x.cost;
-      if (!x.inf) x.left -= 1;
+      if (succeeded && !x.inf) x.left -= 1;
       paint(); save();
-    });
+    };
+    successBtn.addEventListener('click', () => resolveSkill(true));
+    failureBtn.addEventListener('click', () => resolveSkill(false));
     arm(rm, () => { C[kind] = C[kind].filter(s => s.id !== li.dataset.id); paint(); save(); });
-    li._f = { name, accent, cost, val, range, desc, castBtn, bonus, left, max, slash, unl, inf, rc, rcWrap };
+    li._f = { name, accent, cost, val, range, desc, successBtn, failureBtn, bonus, left, max, slash, unl, inf, rc, rcWrap };
     return li;
   };
 }
@@ -1673,8 +1680,10 @@ function patchSkill(li, it) {
   f.rc.textContent = it.rc; f.rc.title = 'Comes back on a ' + it.rc + ' rest. Press to switch.'; f.rcWrap.hidden = it.inf;
   f.left.setAttribute('aria-label', 'Uses left before a ' + it.rc + ' rest'); f.max.setAttribute('aria-label', 'Uses per ' + it.rc + ' rest');
   const noMana = C.mana.cur < it.cost, spent = !it.inf && it.left <= 0;
-  f.castBtn.classList.toggle('low', noMana || spent);
-  f.castBtn.setAttribute('aria-label', 'Use ' + (it.name || 'skill') + ', costs ' + it.cost + ' ' + resourceLower() + (it.inf ? '' : ', ' + it.left + ' of ' + it.max + ' uses left') + (noMana ? ', not enough ' + resourceLower() : '') + (spent ? ', no uses left' : ''));
+  const castLabel = (result, reducesUses) => result + ' for ' + (it.name || 'skill') + ', costs ' + it.cost + ' ' + resourceLower() + (it.inf ? '' : ', ' + it.left + ' of ' + it.max + ' uses left' + (reducesUses ? ' and spends one use' : ', does not spend a use')) + (noMana ? ', not enough ' + resourceLower() : '') + (spent ? ', no uses left' : '');
+  [f.successBtn, f.failureBtn].forEach(button => { button.classList.toggle('low', noMana || spent); button.disabled = noMana || spent; });
+  f.successBtn.setAttribute('aria-label', castLabel('Success', true));
+  f.failureBtn.setAttribute('aria-label', castLabel('Failure', false));
 }
 const makers = { attack: mkSkill('attack'), utility: mkSkill('utility') };
 
