@@ -1156,7 +1156,7 @@ new MutationObserver(records => {
   if (uiLanguage !== 'ar') return;
   records.forEach(record => {
     if (record.type === 'characterData') { const t = translateUiText(record.target.nodeValue); if (t !== record.target.nodeValue) record.target.nodeValue = t; }
-    else if (record.type === 'attributes') { const t = translateUiText(record.target.getAttribute(record.attributeName) || ''); if (t) record.target.setAttribute(record.attributeName, t); }
+    else if (record.type === 'attributes') { const value = record.target.getAttribute(record.attributeName) || ''; const t = translateUiText(value); if (t && t !== value) record.target.setAttribute(record.attributeName, t); }
     else record.addedNodes.forEach(node => { if (node.nodeType === 1) localizeNode(node); else if (node.nodeType === 3) { const t = translateUiText(node.nodeValue); if (t !== node.nodeValue) node.nodeValue = t; } });
   });
 }).observe(document.body, {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:UI_ATTRS});
