@@ -299,7 +299,7 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
       <article class="panel vital ticks" style="--c:var(--hp)">
         <header><h3>Hit points</h3></header>
         <div class="ring">
-          <svg viewBox="0 0 160 160" aria-hidden="true"><defs><clipPath id="hp-glyph-clip"><path d="M80 145C70 136 17 96 17 56C17 32 33 17 52 17C65 17 75 24 80 34C85 24 95 17 108 17C127 17 143 32 143 56C143 96 90 136 80 145Z"/></clipPath></defs><path class="glyph-back" d="M80 145C70 136 17 96 17 56C17 32 33 17 52 17C65 17 75 24 80 34C85 24 95 17 108 17C127 17 143 32 143 56C143 96 90 136 80 145Z"/><rect class="glyph-fill" id="hp-fill" x="0" y="160" width="160" height="0" clip-path="url(#hp-glyph-clip)"/><path class="glyph-outline" d="M80 145C70 136 17 96 17 56C17 32 33 17 52 17C65 17 75 24 80 34C85 24 95 17 108 17C127 17 143 32 143 56C143 96 90 136 80 145Z"/><circle class="tmp-arc" id="hp-tmp" cx="80" cy="80" r="77" transform="rotate(-90 80 80)"/></svg>
+          <svg viewBox="0 0 160 160" aria-hidden="true"><circle class="trk" cx="80" cy="80" r="68"/><circle class="arc" id="hp-fill" cx="80" cy="80" r="68"/><circle class="tmp-arc" id="hp-tmp" cx="80" cy="80" r="77"/></svg>
           <div class="ring-in">
             <input class="big" id="hp-cur" type="number" inputmode="numeric" min="0" aria-label="Current hit points">
             <div class="of"><span>of</span><input id="hp-max" type="number" inputmode="numeric" min="1" aria-label="Maximum hit points"></div>
@@ -317,8 +317,8 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
 
       <article class="panel vital ticks" style="--c:var(--mana)">
         <header class="vital-head"><h3 id="resource-title">Mana</h3><button class="resource-toggle" id="resource-toggle" type="button" aria-label="Switch to Energy" title="Switch to Energy">Use Energy</button></header>
-        <div class="ring glyph resource-glyph" id="resource-glyph" data-shape="bottle">
-          <svg viewBox="0 0 160 160" aria-hidden="true"><defs><clipPath id="resource-glyph-clip"><path id="resource-glyph-clip-path" d="M59 14h42v28l-8 10v13c0 8 29 26 29 49v15c0 11-9 20-20 20H58c-11 0-20-9-20-20v-15c0-23 29-41 29-49V52l-8-10z"/></clipPath></defs><path class="glyph-back" id="resource-glyph-back" d="M59 14h42v28l-8 10v13c0 8 29 26 29 49v15c0 11-9 20-20 20H58c-11 0-20-9-20-20v-15c0-23 29-41 29-49V52l-8-10z"/><rect class="glyph-fill" id="mana-fill" x="0" y="160" width="160" height="0" clip-path="url(#resource-glyph-clip)"/><path class="glyph-outline" id="resource-glyph-outline" d="M59 14h42v28l-8 10v13c0 8 29 26 29 49v15c0 11-9 20-20 20H58c-11 0-20-9-20-20v-15c0-23 29-41 29-49V52l-8-10z"/></svg>
+        <div class="ring" id="resource-glyph">
+          <svg viewBox="0 0 160 160" aria-hidden="true"><circle class="trk" cx="80" cy="80" r="68"/><circle class="arc" id="mana-fill" cx="80" cy="80" r="68"/></svg>
           <div class="ring-in">
             <input class="big" id="mana-cur" type="number" inputmode="numeric" min="0" aria-label="Current mana">
             <div class="of"><span>of</span><input id="mana-max" type="number" inputmode="numeric" min="1" aria-label="Maximum mana"></div>
@@ -1484,10 +1484,7 @@ function paintResourceMode() {
   $('#resource-toggle').textContent = energy ? 'Use Mana' : 'Use Energy';
   $('#resource-toggle').title = 'Switch to ' + (energy ? 'Mana' : 'Energy');
   $('#resource-toggle').setAttribute('aria-label', $('#resource-toggle').title);
-  $('#resource-glyph').dataset.shape = energy ? 'lightning' : 'bottle';
   $('#resource-glyph').classList.toggle('resource-energy', energy);
-  const bolt = energy ? 'M94 8 40 83h33l-7 69 54-91H87z' : 'M59 14h42v28l-8 10v13c0 8 29 26 29 49v15c0 11-9 20-20 20H58c-11 0-20-9-20-20v-15c0-23 29-41 29-49V52l-8-10z';
-  $('#resource-glyph-clip-path').setAttribute('d', bolt); $('#resource-glyph-back').setAttribute('d', bolt); $('#resource-glyph-outline').setAttribute('d', bolt);
   $('#mana-cur').setAttribute('aria-label', 'Current ' + lower); $('#mana-max').setAttribute('aria-label', 'Maximum ' + lower);
   $('#resource-nudge').setAttribute('aria-label', 'Adjust ' + lower);
   $('#resource-toggle').dataset.mode = C.resourceType;
@@ -1500,7 +1497,7 @@ function vital(k) {
   const v = C[k], fill = $('#' + k + '-fill'), st = $('#' + k + '-state');
   setVal($('#' + k + '-cur'), v.cur); setVal($('#' + k + '-max'), v.max);
   const r = clamp(v.cur / v.max, 0, 1);
-  fill.setAttribute('y', String(160 * (1 - r))); fill.setAttribute('height', String(160 * r));
+  fill.style.strokeDashoffset = String(427.26 * (1 - r));
   const i = v.cur <= 0 ? 0 : (r <= 0.5 ? 1 : 2);
   st.textContent = k === 'mana' && C.resourceType === 'energy' ? STATE.energy[i] : STATE[k][i]; st.dataset.s = i === 0 ? 'zero' : i === 1 ? 'warn' : 'ok';
   if (k === 'hp') {
@@ -2743,7 +2740,6 @@ h3{font:700 12px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;col
 .ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring-in b{font:600 42px/1 var(--display)}
 .ring-in span{color:var(--faint);font-size:15px}
-.glyph svg{transform:none!important;overflow:visible}.glyph-back{fill:color-mix(in srgb,var(--c) 14%,var(--panel));stroke:var(--c);stroke-width:2}.glyph-fill{fill:var(--c);opacity:.82}.glyph-outline{fill:none;stroke:var(--c);stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 34%,transparent))}
 .shield{width:130px;height:150px;display:grid;place-items:center;background:linear-gradient(160deg,#d3dce5,#6c7a88);clip-path:polygon(50% 0,100% 10%,100% 50%,50% 100%,0 50%,0 10%)}
 .shield div{width:calc(100% - 8px);height:calc(100% - 8px);display:grid;place-items:center;padding-bottom:14px;background:radial-gradient(circle at 50% 28%,#26323d,#151d24);clip-path:polygon(50% 0,100% 10%,100% 50%,50% 100%,0 50%,0 10%);font:600 42px/1 var(--display)}
 .worn{color:var(--muted);min-height:1.4em;text-align:center}
@@ -2800,9 +2796,7 @@ function snapshotHtml(imgs) {
   };
   const ring = (cur, max, color, label, shape, key) => {
     const r = clamp(cur / max, 0, 1);
-    const paths = { heart: 'M80 145C70 136 17 96 17 56C17 32 33 17 52 17C65 17 75 24 80 34C85 24 95 17 108 17C127 17 143 32 143 56C143 96 90 136 80 145Z', bottle: 'M59 14h42v28l-8 10v13c0 8 29 26 29 49v15c0 11-9 20-20 20H58c-11 0-20-9-20-20v-15c0-23 29-41 29-49V52l-8-10z', lightning: 'M94 8 40 83h33l-7 69 54-91H87z' };
-    const d = paths[shape];
-    return '<article class="vital panel" style="--c:' + color + '"><h3>' + label + '</h3><div class="ring glyph"><svg viewBox="0 0 160 160" aria-hidden="true"><defs><clipPath id="snap-' + key + '-clip"><path d="' + d + '"/></clipPath></defs><path class="glyph-back" d="' + d + '"/><rect class="glyph-fill" x="0" y="' + (160 * (1 - r)).toFixed(2) + '" width="160" height="' + (160 * r).toFixed(2) + '" clip-path="url(#snap-' + key + '-clip)"/><path class="glyph-outline" d="' + d + '"/></svg><div class="ring-in"><b>' + cur + '</b><span>of ' + max + '</span></div></div></article>';
+    return '<article class="vital panel" style="--c:' + color + '"><h3>' + label + '</h3><div class="ring"><svg viewBox="0 0 160 160" aria-hidden="true"><circle class="trk" cx="80" cy="80" r="68"/><circle class="arc" cx="80" cy="80" r="68" style="stroke-dashoffset:' + (427.26 * (1 - r)).toFixed(2) + '"/></svg><div class="ring-in"><b>' + cur + '</b><span>of ' + max + '</span></div></div></article>';
   };
   const stat = (k, v) => '<span><i>' + k + '</i>' + v + '</span>';
   const eqHtml = e => {
@@ -3587,25 +3581,8 @@ html[dir="rtl"] .character-workspace-tab,html[dir="rtl"] .character-workspace-ad
 .resource-toggle:hover{border-color:var(--c);background:var(--panel)}
 .resource-toggle:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 .resource-energy{--c:var(--warn)!important}
-.glyph svg{transform:none!important;overflow:visible}
-.glyph-back{fill:color-mix(in srgb,var(--c) 13%,var(--panel));stroke:color-mix(in srgb,var(--c) 48%,var(--line));stroke-width:2}
-.glyph-fill{fill:var(--c);opacity:.84;transition:y .28s ease,height .28s ease}
-.glyph-outline{fill:none;stroke:var(--c);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 35%,transparent))}
 html[dir="rtl"] .vital-head h3{letter-spacing:0}
 html[dir="rtl"] .resource-toggle{letter-spacing:0}
-/* Keep the vital values comfortably inside their silhouettes. */
-.vital>.ring.glyph{width:184px;height:184px;flex:none;margin:0 auto}
-.vital>.ring.glyph>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.vital>.ring.glyph .ring-in{z-index:1;inset:0;justify-content:center;gap:5px;padding:0 34px;pointer-events:none}
-.vital>.ring.glyph .big{width:100%;min-width:0;height:42px;padding:0 2px;color:#fff;font:700 clamp(25px,3vw,36px)/1 var(--display);letter-spacing:-.035em;text-shadow:0 1px 3px #000,0 0 12px color-mix(in srgb,var(--c) 42%,transparent);pointer-events:auto}
-.vital>.ring.glyph .of{justify-content:center;gap:4px;color:#e7e4de;font-size:12px;line-height:1;text-shadow:0 1px 3px #000}
-.vital>.ring.glyph .of input{width:42px;min-width:0;color:#fff;font:600 13px/1.15 var(--body);text-shadow:0 1px 3px #000}
-.vital>.ring.glyph[data-shape="bottle"] .ring-in{transform:translateY(16px)}
-.vital>.ring.glyph[data-shape="lightning"] .ring-in{transform:translateY(2px)}
-.vital .slot{min-height:28px}
-.vital .state{justify-content:center;text-align:center;font-size:12px;letter-spacing:.1em}
-@media(max-width:480px){.vital>.ring.glyph{width:172px;height:172px}.vital>.ring.glyph .ring-in{padding-inline:31px}.vital>.ring.glyph .big{font-size:clamp(23px,8vw,32px)}}
-html[dir="rtl"] .vital>.ring.glyph .big{letter-spacing:0}
 </style>
 
 </body>
