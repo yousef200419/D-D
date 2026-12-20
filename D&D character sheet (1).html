@@ -64,6 +64,7 @@ body.ro .avatar:not(.has) .mono{cursor:default}
   </nav>
   <button class="btn share" id="theme-btn" type="button" aria-label="Theme" title="Change the look of the sheet to match your power" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.6 4.5 1.5 7.4 9 9-7.5 1.6-8.4 4.5-9 9-.6-4.5-1.5-7.4-9-9 7.5-1.6 8.4-4.5 9-9Z"/></svg><span>Theme</span></button>
   <button class="btn share" id="share" type="button" aria-label="Share" title="Share your sheet" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3M6.5 6.5 10 3l3.5 3.5M4 11v5h12v-5"/></svg><span>Share</span></button>
+  <button class="btn account" id="character-btn" type="button" aria-label="Characters" title="Switch or manage characters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 7v10l-7 4-7-4V7l7-4Z"/><path d="M8.5 10.5 12 8l3.5 2.5v4L12 17l-3.5-2.5v-4Z"/></svg><span>Characters</span></button>
   <button class="btn account" id="account-btn" type="button" aria-label="Friends and rooms" title="Friends and campaign rooms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 2.8-6 6.5-6s6 2 6.5 6M17 5.5a3.5 3.5 0 0 1 0 6.8M18 14c2.1.6 3.3 2.5 3.5 5"/></svg><span>Friends</span></button>
   <div class="status" id="status" role="status" aria-live="polite" data-k="idle"><i></i><span>Opening…</span></div>
 </header>
@@ -740,6 +741,15 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
 <canvas id="fx" aria-hidden="true" hidden></canvas>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<div class="modal" id="character-dlg" role="dialog" aria-modal="true" aria-labelledby="character-h" hidden>
+  <div class="modal-card panel ticks online-card">
+    <div class="modal-head"><h2 id="character-h">Characters</h2><button class="rm" id="character-x" type="button" aria-label="Close">×</button></div>
+    <p class="online-intro">Each character has a separate sheet, notes, and story.</p>
+    <section class="online-block"><h3>Switch character</h3><div class="online-inline"><select id="character-select" aria-label="Choose a character"></select><button class="btn" id="character-delete" type="button">Delete selected</button></div></section>
+    <section class="online-block" id="character-create-block"><h3>Create a character</h3><form class="online-inline" id="character-new-form"><input id="character-new-name" placeholder="Character name" maxlength="80" aria-label="New character name"><button class="btn primary" type="submit">Create</button></form></section>
+    <p class="online-msg" id="character-msg" role="status" aria-live="polite"></p>
+  </div>
+</div>
 <div class="modal" id="online-dlg" role="dialog" aria-modal="true" aria-labelledby="online-h" hidden>
   <div class="modal-card panel ticks online-card">
     <div class="modal-head"><h2 id="online-h">Friends &amp; campaign rooms</h2><button class="rm" id="online-x" type="button" aria-label="Close">×</button></div>
@@ -751,7 +761,6 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
     </section>
     <section id="online-hub" class="online-section" hidden>
       <div class="online-account"><div><b id="online-name"></b><small id="online-handle"></small></div><div class="online-actions"><button class="btn" id="online-return" type="button" hidden>My sheet</button><button class="btn" id="online-logout" type="button">Sign out</button></div></div>
-      <section class="online-block" id="character-block"><h3>Characters</h3><div class="online-inline"><select id="character-select" aria-label="Choose a character"></select><button class="btn" id="character-new-toggle" type="button">New character</button></div><form class="online-inline" id="character-new-form" hidden><input id="character-new-name" placeholder="Character name" maxlength="80" aria-label="New character name"><button class="btn primary" type="submit">Create</button></form></section>
       <section class="online-block"><h3>Friend requests</h3><div class="online-inline"><input id="friend-handle" placeholder="Friend’s username" maxlength="24" aria-label="Friend username"><button class="btn" id="friend-send" type="button">Send request</button></div><div id="friend-list" class="online-list"></div></section>
       <section class="online-block"><h3>Campaign rooms</h3><div class="online-grid"><form id="room-create-form" class="online-inline"><input id="room-name" placeholder="New room name" maxlength="80" aria-label="New room name"><button class="btn" type="submit">Create room</button></form><form id="room-join-form" class="online-inline"><input id="room-code" placeholder="Invite code" maxlength="40" aria-label="Room invite code"><button class="btn" type="submit">Join room</button></form></div><div id="room-list" class="online-list"></div></section>
     </section>
@@ -1660,11 +1669,11 @@ $('#view-character').addEventListener('focusout', () => setTimeout(paint, 0));
 function onChar(data, meta) {
   if (data && charSaver.idle()) {
     C = norm(data); paint();
-    if (store.characterId === 'default') {
-      const option = $('#character-select option[value="default"]'), label = C.name.trim() || 'Main Character';
-      if (option && option.textContent !== label) {
-        option.textContent = label;
-        if (store.sb && store.user && store.viewOwner === store.user.id) store.sb.from('grimoire_characters').update({ name: label }).eq('owner_id', store.user.id).eq('id', 'default').then(() => {}).catch(() => {});
+    const option = $('#character-select option[value="' + store.characterId + '"]'), label = C.name.trim() || 'Main Character';
+    if (option && option.textContent !== label) {
+      option.textContent = label;
+      if (store.sb && store.user && (store.viewOwner === store.user.id || store.canEditTarget)) {
+        store.sb.from('grimoire_characters').update({ name: label }).eq('owner_id', store.viewOwner).eq('id', store.characterId).then(() => {}).catch(() => {});
       }
     }
   }
@@ -2828,6 +2837,7 @@ async function initCaps() {
 
 /* ---------- accounts, friends, and campaign rooms ---------- */
 const online = { dlg: $('#online-dlg'), auth: $('#online-auth'), hub: $('#online-hub'), msg: $('#online-msg'), intro: $('#online-intro'), started: false };
+const characterDlg = $('#character-dlg'), characterMsg = $('#character-msg');
 const onlineBtn = $('#account-btn');
 function onlineMessage(text, bad) { online.msg.textContent = text || ''; online.msg.style.color = bad ? 'var(--hp)' : 'var(--brass)'; }
 function showOnlineAuth(profileSetup) {
@@ -2889,10 +2899,16 @@ async function loadCharacterPicker() {
   picker.value = store.characterId;
   picker.disabled = chars.length < 2;
   const own = store.viewOwner === store.user.id;
-  $('#character-new-toggle').hidden = !own;
-  $('#character-new-form').hidden = true;
+  $('#character-create-block').hidden = !own;
+  $('#character-delete').hidden = !own;
   if (own) localStorage.setItem('grimoire:active:' + store.user.id, store.characterId);
 }
+$('#character-btn').addEventListener('click', async () => {
+  if (!store.sb || !store.user) { toast('Sign in to manage characters.'); return; }
+  characterMsg.textContent = ''; await loadCharacterPicker(); openOverlay(characterDlg, $('#character-select'));
+});
+$('#character-x').addEventListener('click', () => closeOverlay(characterDlg));
+characterDlg.addEventListener('click', e => { if (e.target === characterDlg) closeOverlay(characterDlg); });
 function characterRoute(ownerId, characterId) {
   const url = new URL(location.href);
   if (ownerId === store.user.id) url.searchParams.delete('profile');
@@ -2907,10 +2923,6 @@ $('#character-select').addEventListener('change', async e => {
   if (store.viewOwner === store.user.id) localStorage.setItem('grimoire:active:' + store.user.id, next);
   location.href = characterRoute(store.viewOwner, next);
 });
-$('#character-new-toggle').addEventListener('click', () => {
-  const form = $('#character-new-form'); form.hidden = !form.hidden;
-  if (!form.hidden) $('#character-new-name').focus();
-});
 $('#character-new-form').addEventListener('submit', async e => {
   e.preventDefault();
   if (store.viewOwner !== store.user.id) return;
@@ -2918,10 +2930,69 @@ $('#character-new-form').addEventListener('submit', async e => {
   if (!name) { onlineMessage('Give the new character a name.', true); return; }
   const id = 'c-' + uid();
   const { error } = await store.sb.from('grimoire_characters').insert({ owner_id: store.user.id, id, name });
-  if (error) { onlineMessage(error.message, true); return; }
+  if (error) { characterMsg.textContent = error.message; return; }
   await flushAllWait();
+  const previous = store.characterId;
+  store.characterId = id;
+  const blank = DEF(); blank.name = name;
+  const { error: sheetError } = await store.sb.from('grimoire_documents').upsert({ owner_id: store.user.id, path: store.resolvePath('sheet/character'), payload: blank, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,path' });
+  if (sheetError) {
+    store.characterId = previous;
+    await store.sb.from('grimoire_characters').delete().eq('owner_id', store.user.id).eq('id', id);
+    characterMsg.textContent = sheetError.message; return;
+  }
   localStorage.setItem('grimoire:active:' + store.user.id, id);
   location.href = characterRoute(store.user.id, id);
+});
+$('#character-delete').addEventListener('click', async () => {
+  if (store.viewOwner !== store.user.id) return;
+  const doomed = store.characterId;
+  const label = $('#character-select').selectedOptions[0]?.textContent || 'this character';
+  if (!confirm('Delete “' + label + '” and all of its notes, story, and photos? This cannot be undone.')) return;
+  $('#character-delete').disabled = true; characterMsg.textContent = 'Deleting character…';
+  try {
+    await flushAllWait();
+    let docs = [];
+    if (doomed === 'default') {
+      for (const path of ['sheet/character','meta/story']) {
+        const q = await store.sb.from('grimoire_documents').select('path').eq('owner_id', store.user.id).eq('path', path);
+        if (q.error) throw q.error; docs.push(...(q.data || []));
+      }
+      for (const prefix of ['notes/','chapters/']) {
+        const q = await store.sb.from('grimoire_documents').select('path').eq('owner_id', store.user.id).like('path', prefix + '%');
+        if (q.error) throw q.error; docs.push(...(q.data || []));
+      }
+    } else {
+      const q = await store.sb.from('grimoire_documents').select('path').eq('owner_id', store.user.id).like('path', 'characters/' + doomed + '/%');
+      if (q.error) throw q.error; docs = q.data || [];
+    }
+    const paths = [...new Set(docs.map(x => x.path))];
+    if (paths.length) {
+      const media = await store.sb.from('grimoire_media_refs').select('object_path').eq('owner_id', store.user.id).in('doc_path', paths);
+      if (media.error) throw media.error;
+      for (const ref of media.data || []) await supabaseAssets.delete(ref.object_path);
+      const removed = await store.sb.from('grimoire_documents').delete().eq('owner_id', store.user.id).in('path', paths);
+      if (removed.error) throw removed.error;
+    }
+    const removedCharacter = await store.sb.from('grimoire_characters').delete().eq('owner_id', store.user.id).eq('id', doomed);
+    if (removedCharacter.error) throw removedCharacter.error;
+    const remaining = await store.sb.from('grimoire_characters').select('id,name').eq('owner_id', store.user.id).order('created_at', { ascending: true });
+    if (remaining.error) throw remaining.error;
+    let next = (remaining.data || [])[0];
+    if (!next) {
+      const made = await store.sb.from('grimoire_characters').insert({ owner_id: store.user.id, id: 'default', name: 'Main Character' }).select('id,name').single();
+      if (made.error) throw made.error;
+      const blank = DEF(); blank.name = 'Main Character';
+      const saved = await store.sb.from('grimoire_documents').upsert({ owner_id: store.user.id, path: 'sheet/character', payload: blank, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,path' });
+      if (saved.error) throw saved.error;
+      next = made.data;
+    }
+    localStorage.setItem('grimoire:active:' + store.user.id, next.id);
+    location.href = characterRoute(store.user.id, next.id);
+  } catch (error) {
+    characterMsg.textContent = error.message || 'Could not delete this character.';
+    $('#character-delete').disabled = false;
+  }
 });
 async function migrateLocalSheet() {
   if (!store.sb || !store.user || store.viewOwner !== store.user.id) return;
@@ -3034,6 +3105,15 @@ async function loadSocial() {
       [['dm_only','DM only'],['profile','Profile only'],['profile_notes','Profile + notes'],['all','Everything']].forEach(([v,l]) => scope.append(h('option', { value: v }, l)));
       scope.value = m.share_scope; scope.addEventListener('change', async () => { const r = await store.sb.from('room_members').update({ share_scope: scope.value }).eq('room_id', room.id).eq('user_id', uid); if (r.error) onlineMessage(r.error.message, true); else onlineMessage('Room sharing choice saved.'); });
       const scopeRow = h('div', { class: 'online-row' }); scopeRow.append(h('div', {}, h('b', {}, 'What members can see'), h('small', {}, 'You control access to your own sheet.')), scope); group.append(scopeRow);
+      if (m.role !== 'host') {
+        const leave = h('button', { class: 'btn', type: 'button' }, 'Leave room');
+        leave.addEventListener('click', async () => {
+          if (!confirm('Leave “' + room.name + '”? You will lose access to this room’s shared profiles.')) return;
+          const { error } = await store.sb.from('room_members').delete().eq('room_id', room.id).eq('user_id', uid);
+          if (error) onlineMessage(error.message, true); else { onlineMessage('You left the room.'); loadSocial(); }
+        });
+        group.append(leave);
+      }
       const { data: members, error: mErr } = await store.sb.from('room_members').select('user_id,role,share_scope').eq('room_id', room.id);
       if (mErr) throw mErr;
       const memberIds = (members || []).map(x => x.user_id); let profs = [];
@@ -3044,6 +3124,16 @@ async function loadSocial() {
         if (member.user_id !== uid && (m.role === 'host' || member.share_scope !== 'dm_only' || (store.trustedEditor && (p || false)))) {
           const open = h('button', { class: 'btn', type: 'button' }, store.canEditTarget && member.user_id === store.viewOwner ? 'Editing' : 'View');
           open.addEventListener('click', () => { location.href = characterRoute(member.user_id, 'default'); }); actions.append(open);
+        }
+        if (m.role === 'host' && member.user_id !== uid && member.role !== 'host') {
+          const kick = h('button', { class: 'btn', type: 'button' }, 'Kick');
+          kick.addEventListener('click', async () => {
+            const name = p ? p.display_name : 'this player';
+            if (!confirm('Remove ' + name + ' from “' + room.name + '”?')) return;
+            const { error } = await store.sb.rpc('kick_campaign_member', { p_room_id: room.id, p_member_id: member.user_id });
+            if (error) onlineMessage(error.message, true); else { onlineMessage(name + ' was removed from the room.'); loadSocial(); }
+          });
+          actions.append(kick);
         }
         group.append(socialRow((p ? p.display_name : 'Room member') + (member.role === 'host' ? ' · DM' : ''), p ? '@' + p.username : 'In this campaign room', actions));
       });
