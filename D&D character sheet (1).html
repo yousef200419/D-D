@@ -302,10 +302,12 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
         </div>
         <div class="slot"><span class="state" id="mana-state" data-s="ok">Charged</span></div>
         <div class="nudge" role="group" aria-label="Adjust mana">
+          <button type="button" data-n="mana" data-d="-50" aria-label="Spend 50 mana">−50</button>
           <button type="button" data-n="mana" data-d="-5" aria-label="Spend 5 mana">−5</button>
           <button type="button" data-n="mana" data-d="-1" aria-label="Spend 1 mana">−1</button>
           <button type="button" data-n="mana" data-d="1" aria-label="Restore 1 mana">+1</button>
           <button type="button" data-n="mana" data-d="5" aria-label="Restore 5 mana">+5</button>
+          <button type="button" data-n="mana" data-d="50" aria-label="Restore 50 mana">+50</button>
         </div>
       </article>
 
@@ -1403,8 +1405,8 @@ function mkEq() {
   icp.append(h('button', { class: 'ico-opt auto', type: 'button', 'data-k': '', title: 'Pick from the name' }, 'Auto'));
   ICON_KEYS.forEach(k => { const b = h('button', { class: 'ico-opt', type: 'button', 'data-k': k, title: ICON_LABEL[k], 'aria-label': ICON_LABEL[k] }); b.innerHTML = svgIcon(k); icp.append(b); });
   const note = h('textarea', { class: 'sk-desc', rows: 2, placeholder: 'Details (optional)', 'aria-label': 'Item details', maxlength: 600, dir: 'auto' });
-  const wf = h('div', { class: 'eqi-fields' }, fld('Damage', dmg, true), fld('Bonus', bw), fld('Range', range, true));
-  const pf = h('div', { class: 'eqi-fields' }, fld('Roll', roll, true), fld('Bonus', bp));
+  const wf = h('div', { class: 'eqi-fields' }, fld('Damage', dmg, true), fld('D20 Bonus', bw), fld('Range', range, true));
+  const pf = h('div', { class: 'eqi-fields' }, fld('Roll', roll, true), fld('D20 Bonus', bp));
   li.append(
     h('div', { class: 'eqi-top' }, ico, name, h('label', { class: 'qty' }, h('span', { 'aria-hidden': 'true' }, '×'), qty), accent, rm),
     icp,
@@ -1485,7 +1487,7 @@ function mkSkill(kind) {
     li.append(
       h('div', { class: 'sk-top' }, name, accent, rm),
       h('div', { class: 'sk-row' + (attack ? ' dmg-row' : '') }, fld('Mana', cost), fld(attack ? 'Damage' : 'Effect', val, true), rf),
-      h('div', { class: 'sk-row' }, fld('Bonus', bonus), h('div', { class: 'fld grow' }, h('span', {}, 'Uses', rcWrap), h('div', { class: 'uses' }, left, slash, max, unl, inf))),
+      h('div', { class: 'sk-row' }, fld('D20 Bonus', bonus), h('div', { class: 'fld grow' }, h('span', {}, 'Uses', rcWrap), h('div', { class: 'uses' }, left, slash, max, unl, inf))),
       desc,
       h('div', { class: 'sk-foot' }, castBtn)
     );
