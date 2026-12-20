@@ -85,6 +85,8 @@ body.ro .avatar:not(.has) .mono{cursor:default}
   <button class="btn account" id="language-btn" type="button" aria-label="Switch language" title="Switch language">العربية</button>
   <div class="status" id="status" role="status" aria-live="polite" data-k="idle"><i></i><span>Opening…</span></div>
 </header>
+<div class="character-workspace" id="character-workspace" role="tablist" aria-label="Open characters" hidden></div>
+<div class="character-split" id="character-split" hidden><button class="btn character-split-close" id="character-split-close" type="button" aria-label="Close side-by-side view">Close side-by-side</button><iframe id="character-split-frame" title="Second character sheet"></iframe></div>
 
 <main id="main">
 
@@ -771,7 +773,7 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
   <div class="modal-card panel ticks online-card">
     <div class="modal-head"><h2 id="character-h">Characters</h2><button class="rm" id="character-x" type="button" aria-label="Close">×</button></div>
     <p class="online-intro">Each character has a separate sheet, notes, and story.</p>
-    <section class="online-block"><h3>Switch character</h3><div class="online-inline"><select id="character-select" aria-label="Choose a character"></select><button class="btn" id="character-delete" type="button">Delete selected</button></div></section>
+    <section class="online-block"><h3>Characters open in this site</h3><div class="online-inline"><select id="character-select" aria-label="Choose a character"></select></div><div class="online-actions character-actions"><button class="btn primary" id="character-switch" type="button">Switch to selected</button><button class="btn" id="character-open-tab" type="button">Open in tab</button><button class="btn" id="character-open-beside" type="button">Open beside current</button><button class="btn" id="character-delete" type="button">Delete selected</button></div></section>
     <section class="online-block" id="character-create-block"><h3>Create a character</h3><form class="online-inline" id="character-new-form"><input id="character-new-name" placeholder="Character name" maxlength="80" aria-label="New character name"><button class="btn primary" type="submit">Create</button></form></section>
     <p class="online-msg" id="character-msg" role="status" aria-live="polite"></p>
   </div>
@@ -1117,6 +1119,20 @@ const appEl = $('#app');
 
 /* Arabic interface: translate app-owned labels and messages while leaving character content untouched. */
 const UI_AR = {"Character":"الشخصية","Notes":"الملاحظات","Story":"القصة","Theme":"المظهر","Share":"مشاركة","Characters":"الشخصيات","Friends":"الأصدقاء","Sections":"الأقسام","Opening…":"جارٍ الفتح…","Saving…":"جارٍ الحفظ…","Saved":"تم الحفظ","Offline":"غير متصل","Online":"متصل","Character name":"اسم الشخصية","Name your hero":"سمِّ بطلك","Level":"المستوى","Initiative":"المبادرة","Vitals":"الحالة الحيوية","Hit points":"نقاط الحياة","Temp HP":"نقاط حياة مؤقتة","Mana":"المانا","Armor":"الدرع","Temp Armor":"درع مؤقت","Armor worn":"الدرع المستخدم","Death saves":"إنقاذ الموت","Status":"الحالة","Nothing affecting you right now.":"لا يوجد ما يؤثر عليك الآن.","Equipment":"المعدات","Weapon":"سلاح","Potion":"جرعة","Wearable":"قطعة قابلة للارتداء","Pocket item":"غرض في الجيب","Damage, bonus and range":"الضرر والمكافأة والمدى","A roll and its bonus":"رمية ومكافأتها","Armor, clothes, rings":"درع وملابس وخواتم","Small things you carry":"أغراض صغيرة تحملها","Add item":"+ إضافة غرض","Attack skills":"مهارات الهجوم","Utility skills":"المهارات المساعدة","Add attack skill":"+ إضافة مهارة هجوم","Add utility skill":"+ إضافة مهارة مساعدة","Bonus":"المكافأة","D20 Bonus":"مكافأة D20","Short rest":"راحة قصيرة","Long rest":"راحة طويلة","Add note":"إضافة ملاحظة","New note":"ملاحظة جديدة","Note title":"عنوان الملاحظة","Note text":"نص الملاحظة","No notes yet":"لا توجد ملاحظات بعد","No notes.":"لا توجد ملاحظات.","Write your first note":"اكتب ملاحظتك الأولى","Delete note":"حذف الملاحظة","Add photo":"+ إضافة صورة","Remove photo":"إزالة الصورة","Story title":"عنوان القصة","Untitled story":"قصة بلا عنوان","Chapters":"الفصول","New chapter":"فصل جديد","Chapter title":"عنوان الفصل","Chapter text":"نص الفصل","Your story starts here":"تبدأ قصتك هنا","Begin Chapter 1":"ابدأ الفصل الأول","Delete chapter":"حذف الفصل","Untitled note":"ملاحظة بلا عنوان","Untitled chapter":"فصل بلا عنوان","No chapters yet.":"لا توجد فصول بعد.","Delete":"حذف","Remove":"إزالة","Edit":"تعديل","Save":"حفظ","Cancel":"إلغاء","Done":"تم","Close":"إغلاق","Create":"إنشاء","Add":"إضافة","Copy":"نسخ","Download":"تنزيل","Upload":"رفع","Restore":"استعادة","Choose a copy":"اختر نسخة","Download a copy":"تنزيل نسخة","Replace everything on this sheet":"استبدال كل محتوى هذه الصفحة","Share your sheet":"شارك صفحة شخصيتك","Send a live link":"إرسال رابط مباشر","Where your sheet is saved":"مكان حفظ صفحتك","Send a file":"إرسال ملف","Restore from a copy":"استعادة من نسخة","Friends and rooms":"الأصدقاء والغرف","Friends and campaign rooms":"الأصدقاء وغرف الحملة","Switch or manage characters":"تبديل الشخصيات أو إدارتها","Which powers shape your hero?":"ما القوى التي تشكّل بطلك؟","Off: back to normal":"إيقاف: العودة للوضع العادي","Name of your power":"اسم القوة","Color":"اللون","Moving effect":"تأثير متحرك","Moving effects":"التأثيرات المتحركة","Adjust your picture":"تعديل صورتك","Rotate left":"تدوير لليسار","Rotate right":"تدوير لليمين","Zoom":"تكبير","Reset":"إعادة ضبط","Use picture":"استخدام الصورة","Add a profile picture":"إضافة صورة للملف الشخصي","Profile picture":"صورة الملف الشخصي","Remove profile picture":"إزالة صورة الملف الشخصي","Change profile picture":"تغيير صورة الملف الشخصي","Create a character":"إنشاء شخصية","Switch character":"تبديل الشخصية","Choose a character":"اختر شخصية","Delete selected":"حذف المحددة","Main Character":"الشخصية الرئيسية","New character name":"اسم الشخصية الجديدة","Friends & campaign rooms":"الأصدقاء وغرف الحملة","Sign in":"تسجيل الدخول","Sign up":"إنشاء حساب","Sign out":"تسجيل الخروج","Email":"البريد الإلكتروني","Password":"كلمة المرور","Username":"اسم المستخدم","Display name":"الاسم الظاهر","Create account":"إنشاء حساب","My sheet":"صفحتي","Friend requests":"طلبات الصداقة","Friend’s username":"اسم مستخدم الصديق","Friend username":"اسم مستخدم الصديق","Send request":"إرسال طلب","Campaign rooms":"غرف الحملة","New room name":"اسم الغرفة الجديدة","Invite code":"رمز الدعوة","Create room":"إنشاء غرفة","Join room":"الانضمام إلى غرفة","Room invitations":"دعوات الغرف","Accept":"قبول","Reject":"رفض","Invite":"دعوة","Room":"غرفة","Leave room":"مغادرة الغرفة","Kick":"طرد","DM":"مدير اللعبة","Profile":"الملف الشخصي","Private":"خاص","Public":"عام","Loading…":"جارٍ التحميل…","No friend requests or friends yet.":"لا توجد طلبات صداقة أو أصدقاء بعد.","Sign in to manage characters.":"سجّل الدخول لإدارة الشخصيات.","Could not load friends and rooms.":"تعذر تحميل الأصدقاء والغرف.","Room created. Share its invite code with your friends.":"تم إنشاء الغرفة. شارك رمز الدعوة مع أصدقائك.","Strength":"القوة","Dexterity":"البراعة","Constitution":"البنية","Intelligence":"الذكاء","Wisdom":"الحكمة","Charisma":"الكاريزما","Successes":"نجاحات","Failures":"إخفاقات","On":"تشغيل","Yes":"نعم","No":"لا","None":"لا شيء","Name":"الاسم","Description":"الوصف","Details":"التفاصيل","Quantity":"العدد","Weight":"الوزن","Actions":"الإجراءات","Skip":"تخطي","Switch language":"تغيير اللغة","Change the look of the sheet to match your power":"غيّر مظهر الصفحة ليتناسب مع قوتك","Opening the character sheet":"فتح صفحة الشخصية","Lower level":"خفض المستوى","Raise level":"رفع المستوى","Close photo viewer":"إغلاق عارض الصور","Previous photo":"الصورة السابقة","Next photo":"الصورة التالية","Damage":"الضرر","Roll":"الرمية","Effect":"التأثير","Unlimited":"غير محدود","Equipped":"مجهز","Unnamed item":"غرض بلا اسم","Unnamed skill":"مهارة بلا اسم","Failed":"إخفاقات","Photo unavailable":"الصورة غير متاحة","What members can see":"ما يمكن للأعضاء رؤيته","You control access to your own sheet.":"أنت تتحكم في الوصول إلى صفحتك.","DM only":"مدير اللعبة فقط","Profile only":"الملف الشخصي فقط","Profile + notes":"الملف الشخصي والملاحظات","Everything":"كل شيء","Editing":"تعديل","View":"عرض","Send invite":"إرسال دعوة","Close and delete room":"إغلاق الغرفة وحذفها","No campaign rooms yet. Create one or join with an invite code.":"لا توجد غرف حملة بعد. أنشئ غرفة أو انضم باستخدام رمز دعوة.","No pending room invitations.":"لا توجد دعوات غرف معلّقة.","No player with that username.":"لا يوجد لاعب بهذا الاسم.","That is your own username.":"هذا اسم المستخدم الخاص بك.","A request already exists.":"يوجد طلب مسبق بالفعل.","Friend request sent.":"تم إرسال طلب الصداقة.","Friend request accepted.":"تم قبول طلب الصداقة.","Friend request declined.":"تم رفض طلب الصداقة.","Room sharing choice saved.":"تم حفظ إعداد مشاركة الغرفة.","You left the room.":"لقد غادرت الغرفة.","Room invitation sent. The player must accept it to join.":"تم إرسال دعوة الغرفة. يجب على اللاعب قبولها للانضمام.","Room closed.":"تم إغلاق الغرفة.","You joined the room.":"انضممت إلى الغرفة.","Room invitation rejected.":"تم رفض دعوة الغرفة.","Give the new character a name.":"أدخل اسمًا للشخصية الجديدة.","The account service did not load. Refresh the page and try again.":"تعذر تحميل خدمة الحساب. حدّث الصفحة ثم حاول مجددًا.","Enter your email and password.":"أدخل بريدك الإلكتروني وكلمة المرور.","Signing in…":"جارٍ تسجيل الدخول…","Choose a valid username and display name.":"اختر اسم مستخدم واسم عرض صالحين.","Saving profile…":"جارٍ حفظ الملف الشخصي…","Creating account…":"جارٍ إنشاء الحساب…","Enter an email and a password with at least 8 characters.":"أدخل بريدًا إلكترونيًا وكلمة مرور من 8 أحرف على الأقل.","Check your email to confirm your account, then return here and sign in.":"تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم عد إلى هنا وسجّل الدخول.","That username is already taken.":"اسم المستخدم هذا مستخدم بالفعل.","Open profile":"فتح الملف الشخصي","Choose what this room can see":"اختر ما يمكن لهذه الغرفة رؤيته","Friend username to invite":"اسم مستخدم الصديق لدعوته","Enter your friend’s username.":"أدخل اسم مستخدم صديقك.","Live room updates are unavailable. Close and reopen this panel to refresh.":"تحديثات الغرفة المباشرة غير متاحة. أغلق هذه اللوحة وافتحها مجددًا للتحديث.","Still adding photos…":"جارٍ إضافة الصور…","Only photos can be added here.":"يمكن إضافة الصور فقط هنا.","Arabic":"العربية","English":"الإنجليزية"};
+Object.assign(UI_AR, {
+  'Characters open in this site':'\u0627\u0644\u0634\u062e\u0635\u064a\u0627\u062a \u0627\u0644\u0645\u0641\u062a\u0648\u062d\u0629 \u0641\u064a \u0627\u0644\u0645\u0648\u0642\u0639',
+  'Switch to selected':'\u0627\u0644\u062a\u0628\u062f\u064a\u0644 \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062f\u062f\u0629',
+  'Open in tab':'\u0641\u062a\u062d \u0641\u064a \u0639\u0644\u0627\u0645\u0629',
+  'Open beside current':'\u0641\u062a\u062d \u0628\u062c\u0627\u0646\u0628 \u0627\u0644\u062d\u0627\u0644\u064a\u0629',
+  'Close side-by-side view':'\u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u0639\u0631\u0636 \u0627\u0644\u062c\u0627\u0646\u0628\u064a',
+  'Close character':'\u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u0634\u062e\u0635\u064a\u0629',
+  'Keep at least one character open.':'\u0623\u0628\u0642\u0650 \u0634\u062e\u0635\u064a\u0629 \u0648\u0627\u062d\u062f\u0629 \u0645\u0641\u062a\u0648\u062d\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644.',
+  'That character is already open here.':'\u0647\u0630\u0647 \u0627\u0644\u0634\u062e\u0635\u064a\u0629 \u0645\u0641\u062a\u0648\u062d\u0629 \u0647\u0646\u0627 \u0628\u0627\u0644\u0641\u0639\u0644.',
+  '+ Open':'\u002b \u0641\u062a\u062d',
+  'Open characters':'\u0627\u0644\u0634\u062e\u0635\u064a\u0627\u062a \u0627\u0644\u0645\u0641\u062a\u0648\u062d\u0629',
+  'Second character sheet':'\u0635\u0641\u062d\u0629 \u0634\u062e\u0635\u064a\u0629 \u062b\u0627\u0646\u064a\u0629',
+  'Side-by-side view needs a wider screen. The character is open in the tabs above.':'\u064a\u062d\u062a\u0627\u062c \u0627\u0644\u0639\u0631\u0636 \u0627\u0644\u062c\u0627\u0646\u0628\u064a \u0625\u0644\u0649 \u0634\u0627\u0634\u0629 \u0623\u0648\u0633\u0639. \u0627\u0644\u0634\u062e\u0635\u064a\u0629 \u0645\u0641\u062a\u0648\u062d\u0629 \u0641\u064a \u0627\u0644\u0639\u0644\u0627\u0645\u0627\u062a \u0623\u0639\u0644\u0627\u0647.'
+});
 const UI_ATTRS = ['placeholder','title','aria-label','aria-description'];
 let uiLanguage = localStorage.getItem('grimoire:language') === 'ar' ? 'ar' : 'en';
 function translateUiText(value) {
@@ -1757,8 +1773,11 @@ function onChar(data, meta) {
   if (data && charSaver.idle()) {
     C = norm(data); paint();
     const option = $('#character-select option[value="' + store.characterId + '"]'), label = C.name.trim() || 'Main Character';
+    const catalogEntry = characterCatalog.find(c => c.id === store.characterId);
+    if (catalogEntry) catalogEntry.name = label;
     if (option && option.textContent !== label) {
       option.textContent = label;
+      renderCharacterWorkspace();
       if (store.sb && store.user && (store.viewOwner === store.user.id || store.canEditTarget)) {
         store.sb.from('grimoire_characters').update({ name: label }).eq('owner_id', store.viewOwner).eq('id', store.characterId).then(() => {}).catch(() => {});
       }
@@ -2337,7 +2356,7 @@ arm(lb.rm, () => {
 /* ---------- notes + story desks ---------- */
 function Desk(o) {
   const docs = new Map(), sav = new Map();
-  let sel = null, loaded = false, pref = null, adding = false;
+  let sel = null, loaded = false, pref = null, adding = false, watchEpoch = 0;
   const E = id => $('#' + o.p + '-' + id);
   const list = E('list'), page = E('page'), blank = E('blank'), title = E('title'), body = E('body'), meta = E('meta'), railEmpty = E('rail-empty');
   const shots = E('shots'), shotList = E('shot-list'), tile = E('shot-add'), fileIn = E('file'), stage = page.parentElement;
@@ -2529,7 +2548,8 @@ function Desk(o) {
     if (!lb.el.hidden && lb.desk === api) lbShow();
   }
   const api = {
-    watch() { store.watchCol(o.col, onSnap); },
+    watch() { const epoch = ++watchEpoch; return store.watchCol(o.col, (changes, meta) => { if (epoch === watchEpoch) onSnap(changes, meta); }); },
+    reset() { watchEpoch++; sav.forEach(sv => sv.cancel()); sav.clear(); docs.clear(); sel = null; pref = null; loaded = false; adding = false; renderList(); loadEditor(true); },
     selected: () => sel,
     prefer(id) { pref = id; },
     refresh() { renderList(); renderMeta(); renderShots(); },
@@ -2924,6 +2944,7 @@ async function initCaps() {
 /* ---------- accounts, friends, and campaign rooms ---------- */
 const online = { dlg: $('#online-dlg'), auth: $('#online-auth'), hub: $('#online-hub'), msg: $('#online-msg'), intro: $('#online-intro'), started: false, live: null, liveTimer: 0 };
 const characterDlg = $('#character-dlg'), characterMsg = $('#character-msg');
+let characterCatalog = [], openCharacterIds = [], splitCharacterId = '', changingCharacter = false;
 const onlineBtn = $('#account-btn');
 function onlineMessage(text, bad) { online.msg.textContent = text || ''; online.msg.style.color = bad ? 'var(--hp)' : 'var(--brass)'; }
 function queueSocialRefresh() {
@@ -2999,6 +3020,11 @@ async function loadCharacterPicker() {
   chars.sort((a, b) => (a.id === 'default' ? -1 : b.id === 'default' ? 1 : a.name.localeCompare(b.name)));
   if (chars.some(c => c.id === requested)) store.characterId = requested;
   else store.characterId = chars[0]?.id || 'default';
+  characterCatalog = chars;
+  if (store.viewOwner === store.user.id) {
+    try { openCharacterIds = JSON.parse(localStorage.getItem('grimoire:open:' + store.user.id) || '[]').filter(id => chars.some(c => c.id === id)); } catch (e) { openCharacterIds = []; }
+    if (!openCharacterIds.includes(store.characterId)) openCharacterIds.push(store.characterId);
+  } else openCharacterIds = [store.characterId];
   picker.replaceChildren();
   chars.forEach(c => picker.append(h('option', { value: c.id }, c.name)));
   picker.value = store.characterId;
@@ -3007,6 +3033,7 @@ async function loadCharacterPicker() {
   $('#character-create-block').hidden = !own;
   $('#character-delete').hidden = !own;
   if (own) localStorage.setItem('grimoire:active:' + store.user.id, store.characterId);
+  renderCharacterWorkspace();
 }
 $('#character-btn').addEventListener('click', async () => {
   if (!store.sb || !store.user) { toast('Sign in to manage characters.'); return; }
@@ -3022,12 +3049,88 @@ function characterRoute(ownerId, characterId) {
   else url.searchParams.set('character', characterId);
   return url.pathname.replace(/\/{2,}/g, '/') + url.search + url.hash;
 }
-$('#character-select').addEventListener('change', async e => {
-  await flushAllWait();
-  const next = e.currentTarget.value;
-  if (store.viewOwner === store.user.id) localStorage.setItem('grimoire:active:' + store.user.id, next);
-  location.href = characterRoute(store.viewOwner, next);
+function saveOpenCharacterIds() {
+  if (store.user && store.viewOwner === store.user.id) localStorage.setItem('grimoire:open:' + store.user.id, JSON.stringify(openCharacterIds));
+}
+function renderCharacterWorkspace() {
+  const bar = $('#character-workspace');
+  if (!store.user || store.viewOwner !== store.user.id) { bar.hidden = true; return; }
+  bar.hidden = false; bar.replaceChildren();
+  openCharacterIds = openCharacterIds.filter(id => characterCatalog.some(c => c.id === id));
+  if (!openCharacterIds.includes(store.characterId)) openCharacterIds.push(store.characterId);
+  openCharacterIds.forEach(id => {
+    const info = characterCatalog.find(c => c.id === id), label = info && info.name || 'Character';
+    const item = h('div', { class: 'character-workspace-tab', role: 'presentation', 'aria-selected': String(id === store.characterId) });
+    const tabButton = h('button', { type: 'button', role: 'tab', 'aria-selected': String(id === store.characterId), title: label }, label);
+    tabButton.addEventListener('click', () => switchCharacterInPlace(id));
+    const close = h('button', { type: 'button', class: 'character-close', 'aria-label': 'Close ' + label, title: 'Close character' }, '\u00d7');
+    close.addEventListener('click', () => closeCharacterTab(id));
+    item.append(tabButton, close); bar.append(item);
+  });
+  const add = h('button', { type: 'button', class: 'character-workspace-add' }, '+ Open');
+  add.addEventListener('click', async () => { await loadCharacterPicker(); openOverlay(characterDlg, $('#character-select')); });
+  bar.append(add); saveOpenCharacterIds();
+}
+function openCharacterTab(id) {
+  if (!openCharacterIds.includes(id)) openCharacterIds.push(id);
+  renderCharacterWorkspace();
+}
+async function switchCharacterInPlace(id, force = false) {
+  if (changingCharacter || (!force && id === store.characterId) || !characterCatalog.some(c => c.id === id)) return;
+  changingCharacter = true;
+  try {
+    if (!force) await flushAllWait();
+    if (splitCharacterId === id) closeCharacterSplit();
+    store.characterId = id;
+    if (store.viewOwner === store.user.id) localStorage.setItem('grimoire:active:' + store.user.id, id);
+    history.replaceState(null, '', characterRoute(store.viewOwner, id));
+    C = DEF(); paint();
+    renderCharacterWorkspace();
+    await startData(true);
+  } finally { changingCharacter = false; }
+}
+async function closeCharacterTab(id) {
+  if (openCharacterIds.length <= 1) { toast('Keep at least one character open.'); return; }
+  const remaining = openCharacterIds.filter(x => x !== id);
+  if (splitCharacterId === id) closeCharacterSplit();
+  openCharacterIds = remaining; saveOpenCharacterIds();
+  if (id === store.characterId) await switchCharacterInPlace(remaining[0]);
+  else renderCharacterWorkspace();
+}
+function closeCharacterSplit() {
+  splitCharacterId = ''; $('#character-split-frame').src = 'about:blank';
+  $('#character-split').hidden = true; appEl.classList.remove('character-split-open');
+}
+function openCharacterBeside(id) {
+  if (id === store.characterId) { toast('That character is already open here.'); return; }
+  openCharacterTab(id);
+  if (innerWidth <= 760) { toast('Side-by-side view needs a wider screen. The character is open in the tabs above.'); return; }
+  splitCharacterId = id;
+  const frame = $('#character-split-frame');
+  frame.onload = () => {
+    try {
+      const d = frame.contentDocument, style = d.createElement('style');
+      style.textContent = '.brand,.account,.share,#theme-btn,.status,#character-workspace{display:none!important}.top{height:44px!important;padding:0 8px!important;gap:4px!important}.tabs{flex:1!important;justify-content:center!important;margin:0!important}.tabs button{padding:0 8px!important;font-size:11px!important;letter-spacing:0!important;text-transform:none!important}';
+      d.head.append(style);
+    } catch (e) {}
+  };
+  frame.src = characterRoute(store.viewOwner, id);
+  $('#character-split').hidden = false; appEl.classList.add('character-split-open');
+}
+$('#character-select').addEventListener('change', () => { characterMsg.textContent = ''; });
+$('#character-switch').addEventListener('click', async () => {
+  const id = $('#character-select').value;
+  openCharacterTab(id); closeOverlay(characterDlg); await switchCharacterInPlace(id);
 });
+$('#character-open-tab').addEventListener('click', async () => {
+  const id = $('#character-select').value;
+  openCharacterTab(id); closeOverlay(characterDlg);
+});
+$('#character-open-beside').addEventListener('click', () => {
+  const id = $('#character-select').value;
+  closeOverlay(characterDlg); openCharacterBeside(id);
+});
+$('#character-split-close').addEventListener('click', closeCharacterSplit);
 $('#character-new-form').addEventListener('submit', async e => {
   e.preventDefault();
   if (store.viewOwner !== store.user.id) return;
@@ -3037,21 +3140,21 @@ $('#character-new-form').addEventListener('submit', async e => {
   const { error } = await store.sb.from('grimoire_characters').insert({ owner_id: store.user.id, id, name });
   if (error) { characterMsg.textContent = error.message; return; }
   await flushAllWait();
-  const previous = store.characterId;
-  store.characterId = id;
   const blank = DEF(); blank.name = name;
-  const { error: sheetError } = await store.sb.from('grimoire_documents').upsert({ owner_id: store.user.id, path: store.resolvePath('sheet/character'), payload: blank, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,path' });
+  const { error: sheetError } = await store.sb.from('grimoire_documents').upsert({ owner_id: store.user.id, path: 'characters/' + id + '/sheet/character', payload: blank, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,path' });
   if (sheetError) {
-    store.characterId = previous;
     await store.sb.from('grimoire_characters').delete().eq('owner_id', store.user.id).eq('id', id);
     characterMsg.textContent = sheetError.message; return;
   }
-  localStorage.setItem('grimoire:active:' + store.user.id, id);
-  location.href = characterRoute(store.user.id, id);
+  await loadCharacterPicker();
+  openCharacterTab(id);
+  $('#character-select').value = id; $('#character-new-name').value = '';
+  closeOverlay(characterDlg); await switchCharacterInPlace(id);
 });
 $('#character-delete').addEventListener('click', async () => {
   if (store.viewOwner !== store.user.id) return;
-  const doomed = store.characterId;
+  const doomed = $('#character-select').value || store.characterId;
+  const activeBeforeDelete = store.characterId;
   const label = $('#character-select').selectedOptions[0]?.textContent || 'this character';
   if (!confirm('Delete “' + label + '” and all of its notes, story, and photos? This cannot be undone.')) return;
   $('#character-delete').disabled = true; characterMsg.textContent = 'Deleting character…';
@@ -3092,8 +3195,13 @@ $('#character-delete').addEventListener('click', async () => {
       if (saved.error) throw saved.error;
       next = made.data;
     }
-    localStorage.setItem('grimoire:active:' + store.user.id, next.id);
-    location.href = characterRoute(store.user.id, next.id);
+    characterCatalog = (remaining.data || []).some(c => c.id === next.id) ? remaining.data : [...(remaining.data || []), next];
+    openCharacterIds = openCharacterIds.filter(id => id !== doomed);
+    if (splitCharacterId === doomed) closeCharacterSplit();
+    await loadCharacterPicker();
+    if (activeBeforeDelete === doomed) await switchCharacterInPlace(next.id, true);
+    else renderCharacterWorkspace();
+    closeOverlay(characterDlg);
   } catch (error) {
     characterMsg.textContent = error.message || 'Could not delete this character.';
     $('#character-delete').disabled = false;
@@ -3330,13 +3438,23 @@ async function start(d) {
   }
   await startData();
 }
-async function startData() {
-  if (S.mode === 'local') localPhotosOk = await initLocalPhotos();
-  store.watchDoc('sheet/character', onChar);
-  store.watchDoc('meta/story', onMeta);
-  notes.watch(); story.watch();
+let dataUnsubs = [], dataEpoch = 0, capsStarted = false;
+async function startData(switching = false) {
+  const epoch = ++dataEpoch;
+  dataUnsubs.splice(0).forEach(unsub => { try { if (typeof unsub === 'function') unsub(); } catch (e) {} });
+  if (switching) {
+    notes.reset(); story.reset();
+    S.ready = { char: false, notes: false, story: false, meta: false };
+    storyTitle = ''; setVal(storyName, '');
+    applyInert();
+  }
+  if (S.mode === 'local' && !localPhotosOk) localPhotosOk = await initLocalPhotos();
+  const current = fn => (...args) => { if (epoch === dataEpoch) fn(...args); };
+  dataUnsubs.push(store.watchDoc('sheet/character', current(onChar)));
+  dataUnsubs.push(store.watchDoc('meta/story', current(onMeta)));
+  dataUnsubs.push(notes.watch(), story.watch());
   refreshStatus();
-  initCaps();
+  if (!capsStarted) { initCaps(); capsStarted = true; }
 }
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
 else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
@@ -3390,5 +3508,29 @@ html[dir="rtl"] .tabs button { white-space:nowrap; }
   html[dir="rtl"] .tabs button { padding-inline:3px; font-size:10px; }
 }
 </style>
+
+<style id="character-workspace-css">
+.character-workspace{flex:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--hair)}
+.character-workspace[hidden]{display:none!important}
+.character-workspace-tab{display:inline-flex;align-items:center;gap:2px;flex:none;padding:0 3px 0 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--muted);white-space:nowrap}
+.character-workspace-tab[aria-selected="true"]{border-color:var(--brass-d);color:var(--brass);background:var(--raise)}
+.character-workspace-tab>button{height:28px;padding:0 5px;border:0;background:none;color:inherit;cursor:pointer;font:600 13px/1 var(--body)}
+.character-workspace-tab .character-close{font-size:17px;opacity:.7}
+.character-workspace-tab .character-close:hover{color:var(--hp);opacity:1}
+.character-workspace-add{flex:none;height:28px;padding:0 10px;border:1px dashed var(--line);border-radius:4px;background:none;color:var(--muted);cursor:pointer;font:700 12px/1 var(--body)}
+.character-workspace-add:hover{border-color:var(--brass);color:var(--brass)}
+.character-split{position:fixed;z-index:4;top:98px;bottom:0;left:50%;width:50%;background:var(--bg);border-left:1px solid var(--brass-d)}
+.character-split[hidden]{display:none!important}
+.character-split iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+.character-split-close{position:absolute;z-index:2;top:5px;right:8px;height:30px;padding:0 8px;font-size:11px;letter-spacing:0;text-transform:none}
+#app.character-split-open #main{width:50%;align-self:flex-start}
+html[dir="rtl"] .character-split{left:0;right:auto;border-left:0;border-right:1px solid var(--brass-d)}
+html[dir="rtl"] .character-split-close{right:auto;left:8px}
+html[dir="rtl"] .character-workspace{direction:rtl}
+html[dir="rtl"] .character-workspace-tab,html[dir="rtl"] .character-workspace-add{letter-spacing:0;text-transform:none}
+.character-actions{align-items:stretch}
+@media(max-width:760px){.character-split{display:none!important}#app.character-split-open #main{width:100%}.character-split-close{display:none}}
+</style>
+
 </body>
 </html>
