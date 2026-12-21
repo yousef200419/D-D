@@ -24,7 +24,7 @@ html[data-theme] body::before,html[data-mix] body::before{opacity:1}
 html[data-mix] body::before{background-image:radial-gradient(ellipse at 14% 24%,rgba(var(--glow),.16),transparent 38%),radial-gradient(ellipse at 86% 76%,rgba(var(--glow2),.16),transparent 38%),radial-gradient(ellipse at 52% 52%,rgba(var(--glow3),.08),transparent 42%),repeating-linear-gradient(130deg,transparent 0 90px,rgba(var(--glow2),.022) 91px 92px,transparent 93px 180px)}
 html[data-fx-enabled] body::before{animation:auraBreath 6s ease-in-out infinite alternate}
 @keyframes auraBreath{from{opacity:.68}to{opacity:1}}
-@keyframes viewArrive{from{opacity:.72;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes viewArrive{from{opacity:.72}to{opacity:1}}
 button,input,textarea,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
@@ -98,7 +98,8 @@ body.ro .avatar:not(.has) .mono{cursor:default}
 
 <!-- ============ CHARACTER ============ -->
 <style>
-.scroll{overflow:auto}
+.scroll{overflow:auto;scrollbar-width:none;-ms-overflow-style:none}
+.scroll::-webkit-scrollbar{display:none}
 .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 64px;display:flex;flex-direction:column;gap:30px}
 .panel{position:relative;background:color-mix(in srgb,var(--panel) 96%,transparent);border:1px solid var(--line);border-radius:6px;transition:border-color .2s,transform .2s ease,box-shadow .2s ease}
 .panel:hover{border-color:color-mix(in srgb,var(--brass) 30%,var(--line));transform:translateY(-1px);box-shadow:0 8px 24px -22px rgba(var(--glow),.65)}
@@ -676,7 +677,9 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
 @media (max-width:640px){.lb-nav{width:34px}}
 
 .modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(6,9,12,.72)}
-.modal-card{width:min(520px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:18px;padding:22px 24px 24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-card{width:min(520px,100%);max-height:100%;overflow:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;display:flex;flex-direction:column;gap:18px;padding:22px 24px 24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-card::-webkit-scrollbar{display:none}
+.modal-card:hover{transform:none}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .mod-sec{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:16px;border-top:1px solid var(--hair)}
 .mod-sec p{margin:0;color:var(--muted);font:400 16px/1.5 var(--body)}
@@ -3629,7 +3632,8 @@ html[dir="rtl"] .tabs button { white-space:nowrap; }
 </style>
 
 <style id="character-workspace-css">
-.character-workspace{flex:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--hair)}
+.character-workspace{flex:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;background:var(--bg);border-bottom:1px solid var(--hair)}
+.character-workspace::-webkit-scrollbar{display:none}
 .character-workspace[hidden]{display:none!important}
 .character-workspace-tab{display:inline-flex;align-items:center;gap:2px;flex:none;padding:0 3px 0 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--muted);white-space:nowrap}
 .character-workspace-tab[aria-selected="true"]{border-color:var(--brass-d);color:var(--brass);background:var(--raise)}
