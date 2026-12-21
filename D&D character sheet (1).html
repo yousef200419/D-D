@@ -800,6 +800,7 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
 </div>
 <style>
 .online-card{width:min(680px,100%);max-height:min(88vh,900px);overflow:auto}.online-intro,.online-privacy{color:var(--muted);margin:8px 0 18px}.online-privacy{font-size:14px;margin:20px 0 0}.online-section{display:flex;flex-direction:column;gap:16px}.online-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.online-grid label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:14px}.online-grid label small{font-size:12px;color:var(--faint)}.online-grid input,.online-inline input,.online-inline select{min-width:0;height:38px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--text)}.online-actions,.online-inline,.online-account{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.online-inline input,.online-inline select{flex:1}.online-account{justify-content:space-between;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:4px}.online-account div{display:flex;flex-direction:column}.online-account small{color:var(--muted)}.online-block{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--hair)}.online-list{display:flex;flex-direction:column;gap:8px}.online-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:4px}.online-row>div{min-width:0;display:flex;flex-direction:column}.online-row small{color:var(--muted);overflow-wrap:anywhere}.online-row select{height:32px;max-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:4px}.online-row .btn{height:30px;padding:0 9px}.online-msg{min-height:22px;margin:12px 0 0;color:var(--brass)}
+.room-profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin-top:8px}.room-profile-card{min-width:0;padding:12px;background:var(--bg);border:1px solid var(--line);border-top:2px solid var(--brass);border-radius:5px}.room-profile-card h4{margin:0 0 3px;font:600 18px/1.2 var(--display)}.room-profile-card>small,.room-profile-card .rp-empty{color:var(--muted)}.room-profile-card h5{margin:10px 0 4px;color:var(--faint);font:700 10px/1 var(--body);letter-spacing:.1em;text-transform:uppercase}.room-profile-chars{display:grid;gap:8px;margin-top:8px}.room-profile-char{padding:9px;background:var(--raise);border:1px solid var(--hair);border-radius:4px}.room-profile-char>b{font:600 16px/1.2 var(--display)}.room-profile-vitals{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.room-profile-vitals span{padding:3px 6px;border:1px solid var(--line);border-radius:3px;color:var(--text);font-size:12px;font-variant-numeric:tabular-nums}.room-profile-list{color:var(--muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 @media(max-width:560px){.online-grid{grid-template-columns:1fr}.online-row{align-items:flex-start;flex-direction:column}.online-row select{max-width:none;width:100%}.account span{display:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1135,6 +1136,9 @@ Object.assign(UI_AR, {
   'Energy':'\u0627\u0644\u0637\u0627\u0642\u0629',
   'Success':'\u0646\u062c\u0627\u062d',
   'Failure':'\u0641\u0634\u0644',
+  'View all profiles':'\u0639\u0631\u0636 \u062c\u0645\u064a\u0639 \u0627\u0644\u0645\u0644\u0641\u0627\u062a \u0627\u0644\u0634\u062e\u0635\u064a\u0629',
+  'Hide profiles':'\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u0645\u0644\u0641\u0627\u062a',
+  'Skills':'\u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a',
   'Depleted':'\u0646\u0641\u062f\u062a',
   'Use Energy':'\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0637\u0627\u0642\u0629',
   'Use Mana':'\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0645\u0627\u0646\u0627',
@@ -3333,6 +3337,32 @@ function socialRow(main, sub, controls) {
   const row = h('div', { class: 'online-row' }), text = h('div', {});
   text.append(h('b', {}, main), h('small', {}, sub || '')); row.append(text, controls); return row;
 }
+function roomProfileCard(member, profile, chars, documents) {
+  const card = h('article', { class: 'room-profile-card' });
+  card.append(h('h4', {}, profile ? profile.display_name : 'Room member'), h('small', {}, profile ? '@' + profile.username : ''));
+  const charWrap = h('div', { class: 'room-profile-chars' });
+  chars.forEach(character => {
+    const data = documents.get(character.id);
+    if (!data) return;
+    const item = h('section', { class: 'room-profile-char' });
+    const charName = data.name || character.name || 'Character';
+    const title = h('b', {}, charName + (character.id === 'default' ? '' : ' · ' + character.name));
+    item.append(title);
+    const resource = data.resourceType === 'energy' ? 'Energy' : 'Mana';
+    const vitals = h('div', { class: 'room-profile-vitals' });
+    const vitalTag = (label, vital) => h('span', {}, label + ' ' + (vital && Number.isFinite(Number(vital.cur)) ? vital.cur : '—') + '/' + (vital && Number.isFinite(Number(vital.max)) ? vital.max : '—'));
+    vitals.append(vitalTag('HP', data.hp), vitalTag(resource, data.mana), h('span', {}, 'AC ' + (Number.isFinite(Number(data.ac)) ? data.ac : '—')), h('span', {}, 'Level ' + (Number.isFinite(Number(data.level)) ? data.level : '—')));
+    item.append(vitals);
+    const skills = [...(Array.isArray(data.attack) ? data.attack : []), ...(Array.isArray(data.utility) ? data.utility : [])].map(s => s && String(s.name || '').trim()).filter(Boolean);
+    const equipment = (Array.isArray(data.equipment) ? data.equipment : []).map(e => e && String(e.name || '').trim()).filter(Boolean);
+    if (skills.length) item.append(h('h5', {}, 'Skills'), h('div', { class: 'room-profile-list' }, skills.join(' · ')));
+    if (equipment.length) item.append(h('h5', {}, 'Equipment'), h('div', { class: 'room-profile-list' }, equipment.join(' · ')));
+    charWrap.append(item);
+  });
+  if (!charWrap.childElementCount) charWrap.append(h('p', { class: 'rp-empty' }, 'No character profile is available.'));
+  card.append(charWrap);
+  return card;
+}
 async function loadSocial() {
   if (!store.sb || !store.user) return;
   try {
@@ -3401,6 +3431,37 @@ async function loadSocial() {
         group.append(socialRow((p ? p.display_name : 'Room member') + (member.role === 'host' ? ' · DM' : ''), p ? '@' + p.username : 'In this campaign room', actions));
       });
       if (m.role === 'host') {
+        const profileToggle = h('button', { class: 'btn', type: 'button', 'aria-expanded': 'false' }, 'View all profiles');
+        const profileGrid = h('div', { class: 'room-profile-grid', hidden: true });
+        profileToggle.addEventListener('click', async () => {
+          if (!profileGrid.hidden) { profileGrid.hidden = true; profileToggle.setAttribute('aria-expanded', 'false'); profileToggle.textContent = 'View all profiles'; return; }
+          profileGrid.hidden = false; profileToggle.setAttribute('aria-expanded', 'true'); profileToggle.textContent = 'Hide profiles'; profileGrid.replaceChildren(h('p', { class: 'online-privacy' }, 'Loading…'));
+          try {
+            const ids = (members || []).map(member => member.user_id);
+            const [charactersResult, docsResult] = await Promise.all([
+              store.sb.from('grimoire_characters').select('owner_id,id,name').in('owner_id', ids).order('created_at', { ascending: true }),
+              store.sb.from('grimoire_documents').select('owner_id,path,payload').in('owner_id', ids).or('path.eq.sheet/character,path.like.characters/%/sheet/character')
+            ]);
+            if (charactersResult.error) throw charactersResult.error;
+            if (docsResult.error) throw docsResult.error;
+            const charsByOwner = new Map(), docsByOwner = new Map();
+            (charactersResult.data || []).forEach(character => { if (!charsByOwner.has(character.owner_id)) charsByOwner.set(character.owner_id, []); charsByOwner.get(character.owner_id).push(character); });
+            (docsResult.data || []).forEach(row => {
+              const characterId = row.path === 'sheet/character' ? 'default' : (row.path.match(/^characters\/([^/]+)\/sheet\/character$/) || [])[1];
+              if (!characterId) return;
+              if (!docsByOwner.has(row.owner_id)) docsByOwner.set(row.owner_id, new Map());
+              docsByOwner.get(row.owner_id).set(characterId, row.payload || {});
+            });
+            profileGrid.replaceChildren();
+            members.forEach(member => {
+              const chars = charsByOwner.get(member.user_id) || (docsByOwner.get(member.user_id)?.has('default') ? [{ owner_id: member.user_id, id: 'default', name: 'Main Character' }] : []);
+              profileGrid.append(roomProfileCard(member, roomPmap.get(member.user_id), chars, docsByOwner.get(member.user_id) || new Map()));
+            });
+          } catch (error) {
+            profileGrid.replaceChildren(h('p', { class: 'online-privacy' }, 'Could not load all room profiles: ' + (error.message || 'Unknown error')));
+          }
+        });
+        group.append(profileToggle, profileGrid);
         const invite = h('form', { class: 'online-inline' }), inp = h('input', { placeholder: 'Friend username', maxlength: 24, 'aria-label': 'Friend username to invite' }), add = h('button', { class: 'btn', type: 'submit' }, 'Send invite');
         invite.append(inp, add); invite.addEventListener('submit', async e => { e.preventDefault(); const found = await store.sb.rpc('lookup_profile', { p_username: inp.value.trim() }); if (found.error || !found.data || !found.data[0]) { onlineMessage(found.error ? found.error.message : 'No player with that username.', true); return; } const r = await store.sb.rpc('invite_friend_to_room', { p_room_id: room.id, p_friend_id: found.data[0].user_id }); if (r.error) onlineMessage(r.error.message, true); else { inp.value = ''; onlineMessage('Room invitation sent. The player must accept it to join.'); loadSocial(); } });
         group.append(invite);
