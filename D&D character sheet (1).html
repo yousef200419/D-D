@@ -78,7 +78,7 @@ main{flex:1;min-height:0;position:relative}
 .view:not([hidden]){animation:viewArrive .28s cubic-bezier(.2,.7,.25,1) both}
 .view[hidden]{display:none!important}
 .view[inert]{opacity:.5}
-body.ro main input,body.ro main textarea,body.ro main select,body.ro main .btn,body.ro main .rm,body.ro main .step,body.ro main .nudge button,body.ro main .add,body.ro main .chk,body.ro main .chk-l,body.ro main .mv button,body.ro main .tile,body.ro main .pick,body.ro main .inf,body.ro main .cast,body.ro main .link-btn,body.ro main .av-x,body.ro main .av-edit,body.ro main .ico,body.ro main .ico-opt,body.ro main .ds-pip,body.ro main .ds-clear,body.ro main .st-chip,body.ro main .st-add,body.ro main .st-opt,body.ro main .t-b,body.ro main .rc,body.ro main .power-tag{pointer-events:none}
+body.ro main input,body.ro main textarea,body.ro main select,body.ro main .btn,body.ro main .rm,body.ro main .step,body.ro main .nudge button,body.ro main .add,body.ro main .chk,body.ro main .chk-l,body.ro main .mv button,body.ro main .tile,body.ro main .pick,body.ro main .inf,body.ro main .cast,body.ro main .eq-use,body.ro main .link-btn,body.ro main .av-x,body.ro main .av-edit,body.ro main .ico,body.ro main .ico-opt,body.ro main .ds-pip,body.ro main .ds-clear,body.ro main .st-chip,body.ro main .st-add,body.ro main .st-opt,body.ro main .t-b,body.ro main .rc,body.ro main .power-tag{pointer-events:none}
 body.ro .avatar:not(.has) .mono{cursor:default}
 .share{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px}
 .share svg{width:15px;height:15px}
@@ -420,6 +420,9 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
   .accent-pick::-moz-color-swatch{border:0;border-radius:50%}
   .eqi-name{flex:1;min-width:0;font:600 18px/1.25 var(--body);padding-top:2px;padding-bottom:2px}
   .eqi-sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+  .eq-use{height:28px;padding:0 11px;border:1px solid color-mix(in srgb,var(--c) 50%,var(--line));border-radius:4px;background:transparent;color:var(--c);cursor:pointer;font:700 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;transition:background .15s,color .15s,transform .15s}
+  .eq-use:hover:not(:disabled){background:var(--c);color:var(--bg);transform:translateY(-1px)}
+  .eq-use:disabled{opacity:.42;cursor:not-allowed}
   .ico{flex:none;width:36px;height:36px;margin-right:4px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--c);cursor:pointer}
   .ico:hover{border-color:var(--c)}
   .ico:focus-visible,.ico-opt:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
@@ -794,6 +797,7 @@ html[data-vig] body::after{content:"";position:fixed;inset:0;pointer-events:none
     <div class="modal-head"><h2 id="character-h">Characters</h2><button class="rm" id="character-x" type="button" aria-label="Close">×</button></div>
     <p class="online-intro">Each character has a separate sheet, notes, and story.</p>
     <section class="online-block"><h3>Characters open in this site</h3><div class="online-inline"><select id="character-select" aria-label="Choose a character"></select></div><div class="online-actions character-actions"><button class="btn primary" id="character-switch" type="button">Switch to selected</button><button class="btn" id="character-open-tab" type="button">Open in tab</button><button class="btn" id="character-open-beside" type="button">Open beside current</button><button class="btn" id="character-delete" type="button">Delete selected</button></div></section>
+    <section class="online-block" id="friend-character-block" hidden><h3>Open a friend’s profile</h3><div class="online-inline"><select id="friend-character-select" aria-label="Choose a friend’s character"></select><button class="btn primary" id="friend-character-open" type="button">Open profile in tab</button></div></section>
     <section class="online-block" id="character-create-block"><h3>Create a character</h3><form class="online-inline" id="character-new-form"><input id="character-new-name" placeholder="Character name" maxlength="80" aria-label="New character name"><button class="btn primary" type="submit">Create</button></form></section>
     <p class="online-msg" id="character-msg" role="status" aria-live="polite"></p>
   </div>
@@ -1181,6 +1185,15 @@ Object.assign(UI_AR, {
   'Restore hit points, mana and every skill to full. Clears temp HP and death saves.':'\u0627\u0633\u062a\u0639\u062f \u0646\u0642\u0627\u0637 \u0627\u0644\u062d\u064a\u0627\u0629 \u0648\u0627\u0644\u0645\u0627\u0646\u0627 \u0648\u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a \u0643\u0627\u0645\u0644\u0629. \u064a\u0645\u0633\u062d \u0646\u0642\u0627\u0637 \u0627\u0644\u062d\u064a\u0627\u0629 \u0627\u0644\u0645\u0624\u0642\u062a\u0629 \u0648\u0625\u0646\u0642\u0627\u0630 \u0627\u0644\u0645\u0648\u062a.',
   'Restore hit points, energy and every skill to full. Clears temp HP and death saves.':'\u0627\u0633\u062a\u0639\u062f \u0646\u0642\u0627\u0637 \u0627\u0644\u062d\u064a\u0627\u0629 \u0648\u0627\u0644\u0637\u0627\u0642\u0629 \u0648\u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a \u0643\u0627\u0645\u0644\u0629. \u064a\u0645\u0633\u062d \u0646\u0642\u0627\u0637 \u0627\u0644\u062d\u064a\u0627\u0629 \u0627\u0644\u0645\u0624\u0642\u062a\u0629 \u0648\u0625\u0646\u0642\u0627\u0630 \u0627\u0644\u0645\u0648\u062a.'
 });
+Object.assign(UI_AR, {
+  'Use':'\u0627\u0633\u062a\u062e\u062f\u0627\u0645',
+  'Open a friend’s profile':'\u0641\u062a\u062d \u0645\u0644\u0641 \u0635\u062f\u064a\u0642',
+  'Choose a friend’s character':'\u0627\u062e\u062a\u0631 \u0634\u062e\u0635\u064a\u0629 \u0635\u062f\u064a\u0642',
+  'Open profile in tab':'\u0641\u062a\u062d \u0627\u0644\u0645\u0644\u0641 \u0641\u064a \u0639\u0644\u0627\u0645\u0629',
+  'Open in tab':'\u0641\u062a\u062d \u0641\u064a \u0639\u0644\u0627\u0645\u0629',
+  'No items left to use':'\u0644\u0627 \u062a\u0648\u062c\u062f \u0623\u063a\u0631\u0627\u0636 \u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645\u0647\u0627',
+  'Use one item':'\u0627\u0633\u062a\u062e\u062f\u0645 \u063a\u0631\u0636\u064b\u0627 \u0648\u0627\u062d\u062f\u064b\u0627'
+});
 const UI_ATTRS = ['placeholder','title','aria-label','aria-description'];
 let uiLanguage = localStorage.getItem('grimoire:language') === 'ar' ? 'ar' : 'en';
 function translateUiText(value) {
@@ -1552,6 +1565,7 @@ function mkEq() {
   const accent = h('input', { type: 'color', class: 'accent-pick', value: '#d2a94f', title: 'Choose item accent color', 'aria-label': 'Item accent color' });
   const rm = h('button', { class: 'rm', type: 'button', 'aria-label': 'Remove item', title: 'Remove item' }, '×');
   const kind = h('select', { class: 'kind', 'aria-label': 'Item type' }, EQT.map(t => h('option', { value: t }, EQ_LABEL[t])));
+  const useBtn = h('button', { class: 'eq-use', type: 'button', 'aria-label': 'Use item' }, 'Use');
   const on = h('input', { type: 'checkbox' });
   const chk = h('label', { class: 'chk-l' }, h('span', { class: 'chk' }, on, h('span', { class: 'box', 'aria-hidden': 'true' })), 'Equipped');
   const dmg = textIn('Damage', 'e.g. 1d8 slashing', 60);
@@ -1571,7 +1585,7 @@ function mkEq() {
   li.append(
     h('div', { class: 'eqi-top' }, ico, name, h('label', { class: 'qty' }, h('span', { 'aria-hidden': 'true' }, '×'), qty), accent, rm),
     icp,
-    h('div', { class: 'eqi-sub' }, kind, chk),
+    h('div', { class: 'eqi-sub' }, kind, chk, useBtn),
     wf, pf, note
   );
   name.addEventListener('input', () => { const x = it(); if (x) { x.name = name.value; patchIco(li._f, x); save(); } });
@@ -1593,10 +1607,14 @@ function mkEq() {
   roll.addEventListener('input', () => { const x = it(); if (x) { x.roll = roll.value; save(); } });
   qty.addEventListener('input', () => { const x = it(), n = parseInt(qty.value, 10); if (x && n >= 0) { x.qty = clamp(n, 0, 9999); save(); } });
   qty.addEventListener('change', () => { const x = it(); if (x) qty.value = x.qty; });
+  useBtn.addEventListener('click', () => {
+    const x = it(); if (!x || S.ro || x.type === 'weapon' || x.qty <= 0) return;
+    x.qty = Math.max(0, x.qty - 1); patchEq(li, x); save();
+  });
   kind.addEventListener('change', () => { const x = it(); if (x && EQT.includes(kind.value)) { x.type = kind.value; paint(); save(); } });
   on.addEventListener('change', () => { const x = it(); if (x) { x.eq = on.checked; paint(); save(); } });
   arm(rm, () => { C.equipment = C.equipment.filter(e => e.id !== li.dataset.id); paint(); save(); });
-  li._f = { name, qty, accent, kind, on, chk, wf, pf, dmg, range, roll, bw, bp, note, ico, icp };
+  li._f = { name, qty, accent, kind, on, chk, useBtn, wf, pf, dmg, range, roll, bw, bp, note, ico, icp };
   return li;
 }
 function patchIco(f, it) {
@@ -1615,6 +1633,9 @@ function patchEq(li, it) {
   setVal(f.name, it.name); setVal(f.qty, it.qty);
   if (f.kind.value !== it.type) f.kind.value = it.type;
   f.on.checked = it.eq;
+  f.useBtn.hidden = it.type === 'weapon'; f.useBtn.disabled = it.qty <= 0 || S.ro;
+  f.useBtn.title = it.qty <= 0 ? 'No items left to use' : 'Use one item';
+  f.useBtn.setAttribute('aria-label', 'Use one ' + (it.name || 'item') + (it.qty <= 0 ? ', none left' : ', ' + it.qty + ' left'));
   f.wf.hidden = it.type !== 'weapon'; f.pf.hidden = it.type !== 'potion';
   setVal(f.dmg, it.dmg); setVal(f.range, it.range); setVal(f.roll, it.roll);
   setVal(f.bw, fmtBonus(it.bonus)); setVal(f.bp, fmtBonus(it.bonus));
@@ -3018,7 +3039,10 @@ async function initCaps() {
 /* ---------- accounts, friends, and campaign rooms ---------- */
 const online = { dlg: $('#online-dlg'), auth: $('#online-auth'), hub: $('#online-hub'), msg: $('#online-msg'), intro: $('#online-intro'), started: false, live: null, liveTimer: 0 };
 const characterDlg = $('#character-dlg'), characterMsg = $('#character-msg');
-let characterCatalog = [], openCharacterIds = [], splitCharacterId = '', changingCharacter = false;
+let characterCatalog = [], trustedOwnCharacterCatalog = [], friendCharacterCatalog = [], friendOwnerIds = [], openCharacterIds = [], splitCharacterId = '', changingCharacter = false;
+const workspaceLabels = new Map();
+const workspaceKey = (ownerId, characterId) => ownerId + '::' + characterId;
+const workspaceParts = key => { const at = String(key).indexOf('::'); return at < 0 ? [store.user && store.user.id, String(key)] : [String(key).slice(0, at), String(key).slice(at + 2)]; };
 const onlineBtn = $('#account-btn');
 function onlineMessage(text, bad) { online.msg.textContent = text || ''; online.msg.style.color = bad ? 'var(--hp)' : 'var(--brass)'; }
 function queueSocialRefresh() {
@@ -3075,6 +3099,7 @@ async function activateAccount(user) {
       (f.requester_id === user.id && f.receiver_id === store.viewOwner)
       || (f.receiver_id === user.id && f.requester_id === store.viewOwner));
   }
+  if (store.trustedEditor) await loadTrustedFriendCharacters();
   S.ro = store.viewOwner !== user.id && !store.canEditTarget;
   await loadCharacterPicker();
   $('#online-handle').textContent = '@' + data.username;
@@ -3083,7 +3108,38 @@ async function activateAccount(user) {
   if (!online.dlg.hidden) { online.auth.hidden = true; online.hub.hidden = false; loadSocial(); startSocialUpdates(); }
   refreshStatus();
 }
+async function loadTrustedFriendCharacters() {
+  friendCharacterCatalog = []; friendOwnerIds = []; trustedOwnCharacterCatalog = [];
+  if (!store.sb || !store.user || !store.trustedEditor) return;
+  try {
+    const { data: requests, error: requestError } = await store.sb.from('friend_requests').select('requester_id,receiver_id').eq('status', 'accepted').or('requester_id.eq.' + store.user.id + ',receiver_id.eq.' + store.user.id);
+    if (requestError) throw requestError;
+    friendOwnerIds = [...new Set((requests || []).map(row => row.requester_id === store.user.id ? row.receiver_id : row.requester_id))].filter(id => id !== store.user.id);
+    const ownCharactersPromise = store.sb.from('grimoire_characters').select('id,name').eq('owner_id', store.user.id).order('created_at', { ascending: true });
+    const [ownCharactersResult, profilesResult, charactersResult] = await Promise.all([
+      ownCharactersPromise,
+      friendOwnerIds.length ? store.sb.from('grimoire_profiles').select('user_id,username,display_name').in('user_id', friendOwnerIds) : Promise.resolve({ data: [], error: null }),
+      friendOwnerIds.length ? store.sb.from('grimoire_characters').select('owner_id,id,name').in('owner_id', friendOwnerIds).order('created_at', { ascending: true }) : Promise.resolve({ data: [], error: null })
+    ]);
+    if (ownCharactersResult.error) throw ownCharactersResult.error;
+    if (profilesResult.error) throw profilesResult.error;
+    if (charactersResult.error) throw charactersResult.error;
+    trustedOwnCharacterCatalog = ownCharactersResult.data || [];
+    const profiles = new Map((profilesResult.data || []).map(profile => [profile.user_id, profile]));
+    const byOwner = new Map();
+    (charactersResult.data || []).forEach(character => { if (!byOwner.has(character.owner_id)) byOwner.set(character.owner_id, []); byOwner.get(character.owner_id).push(character); });
+    friendOwnerIds.forEach(ownerId => {
+      const profile = profiles.get(ownerId), ownerName = profile ? profile.display_name : 'Friend';
+      const characters = byOwner.get(ownerId) || [{ id: 'default', name: 'Main Character' }];
+      characters.forEach(character => friendCharacterCatalog.push({ ownerId, ownerName, id: character.id, name: character.name || 'Character' }));
+    });
+  } catch (error) {
+    friendCharacterCatalog = []; friendOwnerIds = [];
+    console.warn('Could not load friend character tabs:', error);
+  }
+}
 async function loadCharacterPicker() {
+  if (store.trustedEditor) await loadTrustedFriendCharacters();
   const picker = $('#character-select'), requested = store.characterId;
   const { data, error } = await store.sb.from('grimoire_characters').select('id,name').eq('owner_id', store.viewOwner).order('created_at', { ascending: true });
   let chars = error ? [] : (data || []);
@@ -3095,10 +3151,25 @@ async function loadCharacterPicker() {
   if (chars.some(c => c.id === requested)) store.characterId = requested;
   else store.characterId = chars[0]?.id || 'default';
   characterCatalog = chars;
+  const currentKey = workspaceKey(store.viewOwner, store.characterId);
+  try {
+    const saved = JSON.parse(localStorage.getItem('grimoire:open:' + store.user.id) || '[]');
+    openCharacterIds = (Array.isArray(saved) ? saved : []).map(key => String(key).includes('::') ? String(key) : workspaceKey(store.user.id, key));
+    openCharacterIds = openCharacterIds.filter(key => {
+      const [ownerId, id] = workspaceParts(key);
+      if (ownerId === store.user.id) return store.viewOwner === ownerId ? chars.some(c => c.id === id) : trustedOwnCharacterCatalog.some(c => c.id === id);
+      if (store.trustedEditor && friendCharacterCatalog.some(c => c.ownerId === ownerId && c.id === id)) return true;
+      return ownerId === store.viewOwner && chars.some(c => c.id === id);
+    });
+  } catch (e) { openCharacterIds = []; }
+  if (!openCharacterIds.includes(currentKey)) openCharacterIds.push(currentKey);
   if (store.viewOwner === store.user.id) {
-    try { openCharacterIds = JSON.parse(localStorage.getItem('grimoire:open:' + store.user.id) || '[]').filter(id => chars.some(c => c.id === id)); } catch (e) { openCharacterIds = []; }
-    if (!openCharacterIds.includes(store.characterId)) openCharacterIds.push(store.characterId);
-  } else openCharacterIds = [store.characterId];
+    friendCharacterCatalog.forEach(c => workspaceLabels.set(workspaceKey(c.ownerId, c.id), c.ownerName + ' · ' + c.name));
+    chars.forEach(c => workspaceLabels.set(workspaceKey(store.user.id, c.id), c.name));
+  } else if (store.trustedEditor) {
+    friendCharacterCatalog.forEach(c => workspaceLabels.set(workspaceKey(c.ownerId, c.id), c.ownerName + ' · ' + c.name));
+    trustedOwnCharacterCatalog.forEach(c => workspaceLabels.set(workspaceKey(store.user.id, c.id), c.name));
+  }
   picker.replaceChildren();
   chars.forEach(c => picker.append(h('option', { value: c.id }, c.name)));
   picker.value = store.characterId;
@@ -3106,6 +3177,12 @@ async function loadCharacterPicker() {
   const own = store.viewOwner === store.user.id;
   $('#character-create-block').hidden = !own;
   $('#character-delete').hidden = !own;
+  const friendBlock = $('#friend-character-block'), friendPicker = $('#friend-character-select');
+  friendBlock.hidden = !store.trustedEditor;
+  friendPicker.replaceChildren();
+  trustedOwnCharacterCatalog.forEach(c => friendPicker.append(h('option', { value: workspaceKey(store.user.id, c.id) }, 'My character · ' + c.name)));
+  friendCharacterCatalog.forEach(c => friendPicker.append(h('option', { value: workspaceKey(c.ownerId, c.id) }, c.ownerName + ' · ' + c.name)));
+  $('#friend-character-open').disabled = !friendCharacterCatalog.length && !trustedOwnCharacterCatalog.length;
   if (own) localStorage.setItem('grimoire:active:' + store.user.id, store.characterId);
   renderCharacterWorkspace();
 }
@@ -3124,62 +3201,75 @@ function characterRoute(ownerId, characterId) {
   return url.pathname.replace(/\/{2,}/g, '/') + url.search + url.hash;
 }
 function saveOpenCharacterIds() {
-  if (store.user && store.viewOwner === store.user.id) localStorage.setItem('grimoire:open:' + store.user.id, JSON.stringify(openCharacterIds));
+  if (store.user) localStorage.setItem('grimoire:open:' + store.user.id, JSON.stringify(openCharacterIds));
 }
 function renderCharacterWorkspace() {
   const bar = $('#character-workspace');
-  if (!store.user || store.viewOwner !== store.user.id) { bar.hidden = true; return; }
+  if (!store.user || (store.viewOwner !== store.user.id && !store.trustedEditor)) { bar.hidden = true; return; }
   bar.hidden = false; bar.replaceChildren();
-  openCharacterIds = openCharacterIds.filter(id => characterCatalog.some(c => c.id === id));
-  if (!openCharacterIds.includes(store.characterId)) openCharacterIds.push(store.characterId);
-  openCharacterIds.forEach(id => {
-    const info = characterCatalog.find(c => c.id === id), label = info && info.name || 'Character';
-    const item = h('div', { class: 'character-workspace-tab', role: 'presentation', 'aria-selected': String(id === store.characterId) });
-    const tabButton = h('button', { type: 'button', role: 'tab', 'aria-selected': String(id === store.characterId), title: label }, label);
-    tabButton.addEventListener('click', () => switchCharacterInPlace(id));
+  const activeKey = workspaceKey(store.viewOwner, store.characterId);
+  if (!openCharacterIds.includes(activeKey)) openCharacterIds.push(activeKey);
+  openCharacterIds.forEach(key => {
+    const [ownerId, id] = workspaceParts(key);
+    const own = ownerId === store.user.id;
+    const info = own ? characterCatalog.find(c => c.id === id) : friendCharacterCatalog.find(c => c.ownerId === ownerId && c.id === id);
+    const label = workspaceLabels.get(key) || (own ? (info && info.name || 'Character') : (info ? info.ownerName + ' · ' + info.name : 'Friend profile'));
+    const item = h('div', { class: 'character-workspace-tab', role: 'presentation', 'aria-selected': String(key === activeKey) });
+    const tabButton = h('button', { type: 'button', role: 'tab', 'aria-selected': String(key === activeKey), title: label }, label);
+    tabButton.addEventListener('click', () => switchWorkspaceInPlace(ownerId, id));
     const close = h('button', { type: 'button', class: 'character-close', 'aria-label': 'Close ' + label, title: 'Close character' }, '\u00d7');
-    close.addEventListener('click', () => closeCharacterTab(id));
+    close.addEventListener('click', () => closeCharacterTab(key));
     item.append(tabButton, close); bar.append(item);
   });
   const add = h('button', { type: 'button', class: 'character-workspace-add' }, '+ Open');
   add.addEventListener('click', async () => { await loadCharacterPicker(); openOverlay(characterDlg, $('#character-select')); });
   bar.append(add); saveOpenCharacterIds();
 }
-function openCharacterTab(id) {
-  if (!openCharacterIds.includes(id)) openCharacterIds.push(id);
+function openCharacterTab(id, ownerId = store.viewOwner) {
+  const key = workspaceKey(ownerId, id);
+  if (!openCharacterIds.includes(key)) openCharacterIds.push(key);
   renderCharacterWorkspace();
 }
-async function switchCharacterInPlace(id, force = false) {
-  if (changingCharacter || (!force && id === store.characterId) || !characterCatalog.some(c => c.id === id)) return;
+async function switchWorkspaceInPlace(ownerId, id, force = false) {
+  const allowed = ownerId === store.user.id || (store.trustedEditor && friendOwnerIds.includes(ownerId));
+  if (!allowed || changingCharacter || (!force && ownerId === store.viewOwner && id === store.characterId)) return;
+  if (ownerId === store.user.id && !(store.viewOwner === ownerId ? characterCatalog : trustedOwnCharacterCatalog).some(c => c.id === id)) return;
+  if (ownerId !== store.user.id && !friendCharacterCatalog.some(c => c.ownerId === ownerId && c.id === id)) return;
   changingCharacter = true;
   try {
     if (!force) await flushAllWait();
-    if (splitCharacterId === id) closeCharacterSplit();
-    store.characterId = id;
-    if (store.viewOwner === store.user.id) localStorage.setItem('grimoire:active:' + store.user.id, id);
-    history.replaceState(null, '', characterRoute(store.viewOwner, id));
+    if (splitCharacterId === workspaceKey(ownerId, id)) closeCharacterSplit();
+    store.viewOwner = ownerId; store.characterId = id;
+    store.canEditTarget = ownerId !== store.user.id && store.trustedEditor && friendOwnerIds.includes(ownerId);
+    S.ro = ownerId !== store.user.id && !store.canEditTarget;
+    refreshStatus();
+    if (ownerId === store.user.id) localStorage.setItem('grimoire:active:' + store.user.id, id);
+    history.replaceState(null, '', characterRoute(ownerId, id));
     C = DEF(); paint();
     renderCharacterWorkspace();
+    await loadCharacterPicker();
     await startData(true);
   } finally { changingCharacter = false; }
 }
-async function closeCharacterTab(id) {
+async function switchCharacterInPlace(id, force = false) { return switchWorkspaceInPlace(store.viewOwner, id, force); }
+async function closeCharacterTab(key) {
   if (openCharacterIds.length <= 1) { toast('Keep at least one character open.'); return; }
-  const remaining = openCharacterIds.filter(x => x !== id);
-  if (splitCharacterId === id) closeCharacterSplit();
+  const remaining = openCharacterIds.filter(x => x !== key);
+  if (splitCharacterId === key) closeCharacterSplit();
   openCharacterIds = remaining; saveOpenCharacterIds();
-  if (id === store.characterId) await switchCharacterInPlace(remaining[0]);
+  if (key === workspaceKey(store.viewOwner, store.characterId)) { const [ownerId, id] = workspaceParts(remaining[0]); await switchWorkspaceInPlace(ownerId, id); }
   else renderCharacterWorkspace();
 }
 function closeCharacterSplit() {
   splitCharacterId = ''; $('#character-split-frame').src = 'about:blank';
   $('#character-split').hidden = true; appEl.classList.remove('character-split-open');
 }
-function openCharacterBeside(id) {
-  if (id === store.characterId) { toast('That character is already open here.'); return; }
-  openCharacterTab(id);
+function openCharacterBeside(id, ownerId = store.viewOwner) {
+  const key = workspaceKey(ownerId, id);
+  if (key === workspaceKey(store.viewOwner, store.characterId)) { toast('That character is already open here.'); return; }
+  openCharacterTab(id, ownerId);
   if (innerWidth <= 760) { toast('Side-by-side view needs a wider screen. The character is open in the tabs above.'); return; }
-  splitCharacterId = id;
+  splitCharacterId = key;
   const frame = $('#character-split-frame');
   frame.onload = () => {
     try {
@@ -3188,8 +3278,18 @@ function openCharacterBeside(id) {
       d.head.append(style);
     } catch (e) {}
   };
-  frame.src = characterRoute(store.viewOwner, id);
+  frame.src = characterRoute(ownerId, id);
   $('#character-split').hidden = false; appEl.classList.add('character-split-open');
+}
+async function openFriendCharacterInTab(key) {
+  const [ownerId, id] = workspaceParts(key);
+  const info = ownerId === store.user.id ? trustedOwnCharacterCatalog.find(c => c.id === id) : friendCharacterCatalog.find(c => c.ownerId === ownerId && c.id === id);
+  if (!info) return;
+  workspaceLabels.set(key, ownerId === store.user.id ? info.name : info.ownerName + ' · ' + info.name);
+  openCharacterTab(id, ownerId);
+  closeOverlay(characterDlg);
+  if (!online.dlg.hidden) closeOnline();
+  await switchWorkspaceInPlace(ownerId, id);
 }
 $('#character-select').addEventListener('change', () => { characterMsg.textContent = ''; });
 $('#character-switch').addEventListener('click', async () => {
@@ -3204,6 +3304,7 @@ $('#character-open-beside').addEventListener('click', () => {
   const id = $('#character-select').value;
   closeOverlay(characterDlg); openCharacterBeside(id);
 });
+$('#friend-character-open').addEventListener('click', async () => { const key = $('#friend-character-select').value; if (key) await openFriendCharacterInTab(key); });
 $('#character-split-close').addEventListener('click', closeCharacterSplit);
 $('#character-new-form').addEventListener('submit', async e => {
   e.preventDefault();
@@ -3270,8 +3371,9 @@ $('#character-delete').addEventListener('click', async () => {
       next = made.data;
     }
     characterCatalog = (remaining.data || []).some(c => c.id === next.id) ? remaining.data : [...(remaining.data || []), next];
-    openCharacterIds = openCharacterIds.filter(id => id !== doomed);
-    if (splitCharacterId === doomed) closeCharacterSplit();
+    const doomedKey = workspaceKey(store.user.id, doomed);
+    openCharacterIds = openCharacterIds.filter(key => key !== doomedKey);
+    if (splitCharacterId === doomedKey) closeCharacterSplit();
     await loadCharacterPicker();
     if (activeBeforeDelete === doomed) await switchCharacterInPlace(next.id, true);
     else renderCharacterWorkspace();
@@ -3386,6 +3488,7 @@ function roomProfileCard(member, profile, chars, documents) {
 async function loadSocial() {
   if (!store.sb || !store.user) return;
   try {
+    if (store.trustedEditor) { await loadTrustedFriendCharacters(); renderCharacterWorkspace(); }
     const uid = store.user.id, fr = $('#friend-list'), rr = $('#room-list'), ir = $('#room-invite-list');
     fr.replaceChildren(); rr.replaceChildren(); ir.replaceChildren();
     const { data: requests, error: fe } = await store.sb.from('friend_requests').select('id,requester_id,receiver_id,status,created_at').or('requester_id.eq.' + uid + ',receiver_id.eq.' + uid).order('created_at', { ascending: false });
@@ -3403,7 +3506,7 @@ async function loadSocial() {
         decline.addEventListener('click', async () => { const r = await store.sb.from('friend_requests').update({ status: 'declined' }).eq('id', req.id); if (r.error) onlineMessage(r.error.message, true); else { onlineMessage('Friend request declined.'); loadSocial(); } });
         actions.append(accept, decline);
       }
-      if (req.status === 'accepted' && p && store.trustedEditor) { const open = h('button', { class: 'btn', type: 'button' }, 'Open profile'); open.addEventListener('click', () => { location.href = characterRoute(other, 'default'); }); actions.append(open); }
+      if (req.status === 'accepted' && p && store.trustedEditor) { const open = h('button', { class: 'btn', type: 'button' }, 'Open in tab'); open.addEventListener('click', () => { const c = friendCharacterCatalog.find(item => item.ownerId === other); if (c) openFriendCharacterInTab(workspaceKey(other, c.id)); }); actions.append(open); }
       const label = p ? p.display_name : 'Player';
       fr.append(socialRow(label, p ? '@' + p.username + ' · ' + (req.status === 'pending' ? (incoming ? 'request received' : 'request sent') : 'friend') : 'Friend request', actions));
     });
@@ -3435,8 +3538,8 @@ async function loadSocial() {
       members.forEach(member => {
         const p = roomPmap.get(member.user_id), actions = h('div', { class: 'online-actions' });
         if (member.user_id !== uid && (m.role === 'host' || member.share_scope !== 'dm_only' || (store.trustedEditor && (p || false)))) {
-          const open = h('button', { class: 'btn', type: 'button' }, store.canEditTarget && member.user_id === store.viewOwner ? 'Editing' : 'View');
-          open.addEventListener('click', () => { location.href = characterRoute(member.user_id, 'default'); }); actions.append(open);
+          const open = h('button', { class: 'btn', type: 'button' }, store.trustedEditor && friendOwnerIds.includes(member.user_id) ? 'Open in tab' : store.canEditTarget && member.user_id === store.viewOwner ? 'Editing' : 'View');
+          open.addEventListener('click', () => { if (store.trustedEditor && friendOwnerIds.includes(member.user_id)) { const c = friendCharacterCatalog.find(item => item.ownerId === member.user_id); if (c) openFriendCharacterInTab(workspaceKey(member.user_id, c.id)); } else location.href = characterRoute(member.user_id, 'default'); }); actions.append(open);
         }
         if (m.role === 'host' && member.user_id !== uid && member.role !== 'host') {
           const kick = h('button', { class: 'btn', type: 'button' }, 'Kick');
